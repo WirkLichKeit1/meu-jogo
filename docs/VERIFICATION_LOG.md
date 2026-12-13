@@ -1,0 +1,34 @@
+# Registro de verificação
+
+Duas classificações separadas, para não confundir "compila" com "é bom de jogar":
+
+- **Claude**: verificado tecnicamente (tipos, lint, testes, build) no ambiente do Claude
+  (Linux x86_64, não é o Termux).
+- **Dev**: testado e aprovado pelo desenvolvedor no celular (Moto G54, Android 15, Brave).
+
+| Pacote | Claude                                | Dev                                                                                    |
+| ------ | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1      | tsc6 e build ok                       | build ok no Termux; início por toque; multitoque; zoom e rolagem bloqueados; 60-61 FPS |
+| 1.1    | tsc6 e build ok                       | tela cheia + giro automático para horizontal ok                                        |
+| 1.2    | tsc6 e build ok                       | botão de tela cheia ok (sair e voltar)                                                 |
+| 2      | `npm run check` ok; 5 testes passando | **pendente**: `npm install` e `npm run check` no Termux ARM64                          |
+
+## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
+
+Cada caso foi introduzido de propósito e o `check` terminou com erro; o estado limpo termina com sucesso.
+
+- Erro de tipo → falha (TS2322).
+- `any` explícito → falha no ESLint.
+- Arquivo mal formatado → falha no Prettier.
+- Teste alterado para falhar → falha no Vitest.
+- Estado limpo → sucesso.
+
+## Versões das ferramentas de qualidade (fixadas)
+
+vitest 5.1.2, eslint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.75.0,
+prettier 3.10.2, eslint-config-prettier 10.2.0, globals 17.15.0.
+
+## Regra de conclusão
+
+Uma funcionalidade só é "concluída" quando tem a coluna Dev preenchida.
+Desempenho (FPS) deve ser medido de novo quando entrarem inimigos, partículas e cenários maiores.

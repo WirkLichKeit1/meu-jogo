@@ -3,25 +3,30 @@
 Status: pré-produção. Nada abaixo é definitivo sem aprovação do desenvolvedor.
 
 ## Visão
+
 Plataforma 2D com elementos de Metroidvania, para navegador mobile (landscape).
 Referências de qualidade: controles do Super Mario, exploração e combate do Hollow Knight.
 Jogo original, sem copiar nenhum dos dois.
 
 ## Pilares
+
 1. Controles responsivos (coyote time, jump buffering, pulo de altura variável).
 2. Exploração com portas que exigem habilidades.
 3. Combate em tempo real legível no celular.
 4. Escopo pequeno e terminável.
 
 ## Vertical slice (primeiro marco)
+
 Uma área, personagem com animações, movimentação completa, controles touch,
 2 inimigos, combate, 1 chefe, 1 checkpoint, 1 habilidade desbloqueável, HUD e sons.
 Aprovação: abrir no celular, jogar, derrotar o chefe, ganhar a habilidade, morrer,
 voltar ao checkpoint e continuar.
 
 ## Adiado para depois do slice
+
 Missões, diálogos, equipamentos, 2ª e 3ª regiões, gerador procedural de sprites.
 
 ## Decisões em aberto (não decidir sem conversar)
+
 Nome, história, atmosfera visual, estilo de combate e de exploração, estilo artístico,
 protagonista, atributos, habilidades definitivas, identidade da interface.

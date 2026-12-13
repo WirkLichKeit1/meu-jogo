@@ -1,13 +1,22 @@
 # Changelog
 
+## 0.2.0 - Fase 1, pacote 2
+
+- Vitest, ESLint, Prettier e script `check`.
+- Utilitários `clamp` e `approach` com testes.
+- Registro de verificação (Claude x Dev).
+
 ## 0.1.2 - Fase 1, pacote 1.2
+
 - Botão no canto superior direito para entrar e sair da tela cheia.
 
 ## 0.1.1 - Fase 1, pacote 1.1
+
 - Tela cheia + tentativa de travar em horizontal (`src/core/Display.ts`).
 - Aviso discreto em retrato, sem bloquear o jogo.
 
 ## 0.1.0 - Fase 1, pacote 1
+
 - Projeto Vite + TypeScript 6 + Phaser 4.3.0 com versões fixadas.
 - Cenas Boot, Menu e Game; bloco controlável por teclado e botões touch.
 - Contador de FPS na tela.
