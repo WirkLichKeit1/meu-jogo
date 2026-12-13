@@ -11,7 +11,7 @@ Duas classificações separadas, para não confundir "compila" com "é bom de jo
 | 1      | tsc6 e build ok                       | build ok no Termux; início por toque; multitoque; zoom e rolagem bloqueados; 60-61 FPS |
 | 1.1    | tsc6 e build ok                       | tela cheia + giro automático para horizontal ok                                        |
 | 1.2    | tsc6 e build ok                       | botão de tela cheia ok (sair e voltar)                                                 |
-| 2      | `npm run check` ok; 5 testes passando | **pendente**: `npm install` e `npm run check` no Termux ARM64                          |
+| 2      | `npm run check` ok; 5 testes passando | `npm install` e `npm run check` ok no Termux ARM64                                     |
 
 ## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
 
