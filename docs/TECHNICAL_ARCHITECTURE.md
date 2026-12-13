@@ -25,6 +25,9 @@ Reavaliar quando houver suporte.
 ```
 src/core/    Config, EventBus, criação do jogo
 src/scenes/  Boot -> Menu -> Game
+src/systems/ lógica de jogo sem Phaser (player/movement)
+src/data/    parâmetros de conteúdo (player)
+src/utils/   funções puras
 ```
 
 Resolução lógica 480x270, escala FIT, pixel art ligado, 4 ponteiros ativos (multitoque).

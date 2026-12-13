@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - Fase 2, pacote 3
+
+- README e workflow do GitHub Actions (`check`).
+- Movimentação: aceleração, pulo variável, coyote time e jump buffering (lógica pura + testes).
+- Cena de teste com duas plataformas.
+
 ## 0.2.0 - Fase 1, pacote 2
 
 - Vitest, ESLint, Prettier e script `check`.

@@ -6,12 +6,13 @@ Duas classificações separadas, para não confundir "compila" com "é bom de jo
   (Linux x86_64, não é o Termux).
 - **Dev**: testado e aprovado pelo desenvolvedor no celular (Moto G54, Android 15, Brave).
 
-| Pacote | Claude                                | Dev                                                                                    |
-| ------ | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| 1      | tsc6 e build ok                       | build ok no Termux; início por toque; multitoque; zoom e rolagem bloqueados; 60-61 FPS |
-| 1.1    | tsc6 e build ok                       | tela cheia + giro automático para horizontal ok                                        |
-| 1.2    | tsc6 e build ok                       | botão de tela cheia ok (sair e voltar)                                                 |
-| 2      | `npm run check` ok; 5 testes passando | `npm install` e `npm run check` ok no Termux ARM64                                     |
+| Pacote | Claude                                                          | Dev                                                                                    |
+| ------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1      | tsc6 e build ok                                                 | build ok no Termux; início por toque; multitoque; zoom e rolagem bloqueados; 60-61 FPS |
+| 1.1    | tsc6 e build ok                                                 | tela cheia + giro automático para horizontal ok                                        |
+| 1.2    | tsc6 e build ok                                                 | botão de tela cheia ok (sair e voltar)                                                 |
+| 2      | `npm run check` ok; 5 testes passando                           | `npm install` e `npm run check` ok no Termux ARM64                                     |
+| 3      | `npm run check` ok; 16 testes (5 utilitários + 11 movimentação) | **pendente**: sensação do pulo, coyote, buffer, aceleração; Actions no GitHub          |
 
 ## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
 
