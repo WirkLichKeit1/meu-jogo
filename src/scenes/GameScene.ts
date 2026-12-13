@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+import { toggleFullscreen } from '../core/Display';
 
 const SPEED = 110;
 const JUMP_VELOCITY = -330;
@@ -34,6 +35,7 @@ export class GameScene extends Phaser.Scene {
 
     this.cursors = this.input.keyboard?.createCursorKeys();
     this.createTouchButtons();
+    this.createFullscreenButton();
 
     this.fpsText = this.add
       .text(6, 4, '', { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text })
@@ -62,6 +64,20 @@ export class GameScene extends Phaser.Scene {
     this.makeButton(36, y, '<', 'left');
     this.makeButton(92, y, '>', 'right');
     this.makeButton(GAME_WIDTH - 40, y, '^', 'jump');
+  }
+
+  private createFullscreenButton(): void {
+    const x = GAME_WIDTH - 22;
+    const y = 22;
+    const btn = this.add
+      .rectangle(x, y, 28, 28, COLORS.button, 0.18)
+      .setScrollFactor(0)
+      .setInteractive();
+    this.add
+      .text(x, y, '[ ]', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
+      .setOrigin(0.5)
+      .setScrollFactor(0);
+    btn.on('pointerup', () => toggleFullscreen(this.scale));
   }
 
   private makeButton(x: number, y: number, label: string, key: keyof Hold): void {

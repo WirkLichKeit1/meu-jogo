@@ -34,3 +34,12 @@ export function enterImmersiveLandscape(scale: Phaser.Scale.ScaleManager): void 
     /* tela cheia indisponível */
   }
 }
+
+/** Alterna entre tela cheia (horizontal) e janela normal. Chamar dentro de um toque. */
+export function toggleFullscreen(scale: Phaser.Scale.ScaleManager): void {
+  if (scale.isFullscreen) {
+    scale.stopFullscreen();
+  } else {
+    enterImmersiveLandscape(scale);
+  }
+}

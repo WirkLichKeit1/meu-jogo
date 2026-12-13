@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 - Fase 1, pacote 1.2
+- Botão no canto superior direito para entrar e sair da tela cheia.
+
 ## 0.1.1 - Fase 1, pacote 1.1
 - Tela cheia + tentativa de travar em horizontal (`src/core/Display.ts`).
 - Aviso discreto em retrato, sem bloquear o jogo.
