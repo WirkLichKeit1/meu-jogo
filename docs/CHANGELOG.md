@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - Fase 1, pacote 1.1
+- Tela cheia + tentativa de travar em horizontal (`src/core/Display.ts`).
+- Aviso discreto em retrato, sem bloquear o jogo.
+
 ## 0.1.0 - Fase 1, pacote 1
 - Projeto Vite + TypeScript 6 + Phaser 4.3.0 com versões fixadas.
 - Cenas Boot, Menu e Game; bloco controlável por teclado e botões touch.

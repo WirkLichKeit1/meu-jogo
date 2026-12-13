@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+import { enterImmersiveLandscape } from '../core/Display';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -23,14 +24,7 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.input.once('pointerdown', () => {
-      // Tela cheia exige um gesto do usuário; falhar aqui não é grave.
-      if (!this.scale.isFullscreen) {
-        try {
-          this.scale.startFullscreen();
-        } catch {
-          /* ignorado */
-        }
-      }
+      enterImmersiveLandscape(this.scale);
       this.scene.start(SCENES.game);
     });
     this.input.keyboard?.once('keydown', () => this.scene.start(SCENES.game));
