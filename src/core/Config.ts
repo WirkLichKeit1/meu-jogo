@@ -1,0 +1,16 @@
+export const GAME_WIDTH = 480;
+export const GAME_HEIGHT = 270;
+
+export const SCENES = {
+  boot: 'BootScene',
+  menu: 'MenuScene',
+  game: 'GameScene',
+} as const;
+
+export const COLORS = {
+  background: 0x0b0d12,
+  ground: 0x3a4256,
+  player: 0xe8c872,
+  button: 0xffffff,
+  text: '#e6e9f0',
+} as const;

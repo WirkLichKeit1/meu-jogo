@@ -1,0 +1,84 @@
+import Phaser from 'phaser';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+
+const SPEED = 110;
+const JUMP_VELOCITY = -330;
+
+type Hold = { left: boolean; right: boolean; jump: boolean };
+
+/** Cena de teste da Fase 1: um bloco controlável sobre o chão. */
+export class GameScene extends Phaser.Scene {
+  private player!: Phaser.GameObjects.Rectangle;
+  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
+  private fpsText!: Phaser.GameObjects.Text;
+  private hold: Hold = { left: false, right: false, jump: false };
+
+  constructor() {
+    super(SCENES.game);
+  }
+
+  create(): void {
+    const ground = this.add.rectangle(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT - 20,
+      GAME_WIDTH,
+      40,
+      COLORS.ground,
+    );
+    this.physics.add.existing(ground, true);
+
+    this.player = this.add.rectangle(60, 100, 14, 22, COLORS.player);
+    this.physics.add.existing(this.player);
+    this.body2().setCollideWorldBounds(true);
+    this.physics.add.collider(this.player, ground);
+
+    this.cursors = this.input.keyboard?.createCursorKeys();
+    this.createTouchButtons();
+
+    this.fpsText = this.add
+      .text(6, 4, '', { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text })
+      .setScrollFactor(0);
+  }
+
+  update(): void {
+    const body = this.body2();
+    const k = this.cursors;
+    const left = this.hold.left || !!k?.left.isDown;
+    const right = this.hold.right || !!k?.right.isDown;
+    const jump = this.hold.jump || !!k?.up.isDown || !!k?.space.isDown;
+
+    body.setVelocityX((right ? 1 : 0) * SPEED - (left ? 1 : 0) * SPEED);
+    if (jump && body.blocked.down) body.setVelocityY(JUMP_VELOCITY);
+
+    this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} FPS`);
+  }
+
+  private body2(): Phaser.Physics.Arcade.Body {
+    return this.player.body as Phaser.Physics.Arcade.Body;
+  }
+
+  private createTouchButtons(): void {
+    const y = GAME_HEIGHT - 34;
+    this.makeButton(36, y, '<', 'left');
+    this.makeButton(92, y, '>', 'right');
+    this.makeButton(GAME_WIDTH - 40, y, '^', 'jump');
+  }
+
+  private makeButton(x: number, y: number, label: string, key: keyof Hold): void {
+    const btn = this.add
+      .rectangle(x, y, 44, 44, COLORS.button, 0.18)
+      .setScrollFactor(0)
+      .setInteractive();
+    this.add
+      .text(x, y, label, { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
+      .setOrigin(0.5)
+      .setScrollFactor(0);
+    const set = (v: boolean) => () => {
+      this.hold[key] = v;
+      btn.setFillStyle(COLORS.button, v ? 0.4 : 0.18);
+    };
+    btn.on('pointerdown', set(true));
+    btn.on('pointerup', set(false));
+    btn.on('pointerout', set(false));
+  }
+}

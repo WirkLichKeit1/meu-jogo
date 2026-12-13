@@ -1,0 +1,19 @@
+{
+  "name": "meu-jogo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc6 && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc6"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.2"
+  }
+}
