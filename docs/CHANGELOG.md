@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - Fase 2, pacote 5.1
+
+- Alvo de treino movido para o chão livre entre as plataformas (estava sob os botões touch).
+- Contador de golpes movido para o canto superior esquerdo.
+
 ## 0.5.0 - Fase 2, pacote 5
 
 - Golpe provisório (preparação/ativo/recuperação) com área de acerto e alvo de treino.

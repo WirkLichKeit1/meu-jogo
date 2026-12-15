@@ -10,7 +10,7 @@ import { rectsOverlap, type Rect } from '../utils/geometry';
 type ButtonKey = 'left' | 'right' | 'jump' | 'dash' | 'attack';
 type Hold = { left: boolean; right: boolean; jump: boolean };
 
-const DUMMY: Rect = { x: 412, y: GAME_HEIGHT - 40 - 32, width: 16, height: 32 };
+const DUMMY: Rect = { x: 262, y: GAME_HEIGHT - 40 - 32, width: 16, height: 32 };
 
 /** Cena de teste: movimentação, dash e um golpe provisório contra um alvo de treino. */
 export class GameScene extends Phaser.Scene {
@@ -49,13 +49,11 @@ export class GameScene extends Phaser.Scene {
       DUMMY.height,
       COLORS.dummy,
     );
-    this.dummyText = this.add
-      .text(DUMMY.x + DUMMY.width / 2, DUMMY.y - 12, 'golpes: 0', {
-        fontFamily: 'monospace',
-        fontSize: '10px',
-        color: COLORS.text,
-      })
-      .setOrigin(0.5);
+    this.dummyText = this.add.text(6, 16, 'golpes: 0', {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: COLORS.text,
+    });
 
     this.player = this.add.rectangle(60, 100, 14, 22, COLORS.player);
     this.physics.add.existing(this.player);
