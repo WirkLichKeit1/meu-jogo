@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - Fase 2, pacote 6
+
+- Vida, invulnerabilidade, atordoamento e knockback (lógica pura + testes).
+- Inimigo patrulheiro com 3 de vida, dano por contato e reaparecimento.
+- HUD de vida; jogador volta ao início ao ficar sem vida.
+
 ## 0.5.1 - Fase 2, pacote 5.1
 
 - Alvo de treino movido para o chão livre entre as plataformas (estava sob os botões touch).

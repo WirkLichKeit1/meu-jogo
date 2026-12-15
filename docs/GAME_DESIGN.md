@@ -30,3 +30,4 @@ Missões, diálogos, equipamentos, 2ª e 3ª regiões, gerador procedural de spr
 
 Nome, história, atmosfera visual, estilo de combate e de exploração, estilo artístico,
 protagonista, atributos, habilidades definitivas, identidade da interface.
+Layout dos controles touch quando houver mais ações (pausa, interagir, curar): botões contextuais, menu de pausa no canto, gestos.

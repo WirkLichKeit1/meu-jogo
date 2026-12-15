@@ -54,4 +54,24 @@ O estilo de combate é decisão em aberto; este golpe existe para validar a base
 | reachX     | 26 px         |
 | height     | 20 px         |
 
-Próximo: inimigo com vida, dano ao jogador e knockback.
+## Combate (provisório)
+
+Lógica pura em `src/systems/combat` e `src/systems/enemy`; valores em `src/data/combat.ts`.
+
+- Vida com invulnerabilidade e atordoamento depois de levar dano (`health.ts`).
+- Knockback: empurrão para longe da origem do golpe (`knockback.ts`).
+- Inimigo patrulheiro: anda entre dois limites e inverte (`patrol.ts`). 3 de vida, 1 de dano por contato.
+- O jogador atravessa o inimigo; encostar causa dano e empurra para longe. Atordoado, o jogador perde o controle por 220 ms e fica piscando durante a invulnerabilidade (800 ms).
+- O golpe do jogador causa 1 de dano, empurra o inimigo e acerta cada alvo uma vez por golpe.
+- Inimigo derrotado reaparece em 2 s; jogador sem vida volta ao início com a vida cheia.
+
+| Parâmetro            | Valor inicial |
+| -------------------- | ------------- |
+| vida do jogador      | 5             |
+| invulnerabilidade    | 800 ms        |
+| atordoamento         | 220 ms        |
+| knockback do jogador | 160 x, -140 y |
+| vida do inimigo      | 3             |
+| velocidade           | 40 px/s       |
+
+Próximo: a definir (habilidade desbloqueável, checkpoint ou salas).
