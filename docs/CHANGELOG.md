@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 - Fase 2, pacote 5
+
+- Golpe provisório (preparação/ativo/recuperação) com área de acerto e alvo de treino.
+- `rectsOverlap` em `utils/geometry`; botão `*` e teclas Z/C.
+
 ## 0.4.0 - Fase 2, pacote 4
 
 - Dash (solo e no ar, com recarga) na lógica pura, com testes.

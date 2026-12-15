@@ -12,6 +12,8 @@ export const COLORS = {
   ground: 0x3a4256,
   player: 0xe8c872,
   dash: 0xffffff,
+  dummy: 0xc4574f,
+  hitbox: 0xffffff,
   button: 0xffffff,
   text: '#e6e9f0',
 } as const;

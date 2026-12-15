@@ -36,4 +36,22 @@ Lógica pura, sem Phaser, testada com Vitest. Valores em `src/data/player.ts`.
 | dashCooldownMs | 450           |                  |
 | maxAirDashes   | 1             |                  |
 
-Próximo: ataque, dano e knockback.
+## Ataque (provisório)
+
+O estilo de combate é decisão em aberto; este golpe existe para validar a base técnica.
+
+- Fases: preparação, ativo (área de acerto) e recuperação, em `src/systems/player/attack.ts`.
+- Área de acerto retangular à frente do jogador (`reachX`, `height`), na direção em que ele olha.
+- Cada alvo só leva um acerto por golpe (`swingId`).
+- O jogador continua podendo andar, pular e dar dash durante o golpe (a definir).
+- Alvo de treino na cena: pisca e conta os golpes. Teclado: Z ou C. Touch: botão `*`.
+
+| Parâmetro  | Valor inicial |
+| ---------- | ------------- |
+| startupMs  | 60            |
+| activeMs   | 100           |
+| recoveryMs | 150           |
+| reachX     | 26 px         |
+| height     | 20 px         |
+
+Próximo: inimigo com vida, dano ao jogador e knockback.
