@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - Fase 2, pacote 4
+
+- Dash (solo e no ar, com recarga) na lógica pura, com testes.
+- Botão `>>` e teclas X/Shift; bloco fica branco durante o dash.
+
 ## 0.3.0 - Fase 2, pacote 3
 
 - README e workflow do GitHub Actions (`check`).

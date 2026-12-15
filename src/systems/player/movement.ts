@@ -11,19 +11,31 @@ export interface MovementConfig {
   jumpCutFactor: number;
   /** Fração do controle horizontal que existe no ar (0 a 1). */
   airControl: number;
+  dashSpeed: number;
+  dashMs: number;
+  /** Tempo de recarga, contado a partir do início do dash. */
+  dashCooldownMs: number;
+  /** Quantos dashes no ar são permitidos antes de tocar o chão. */
+  maxAirDashes: number;
 }
 
 export interface MovementState {
   coyoteMs: number;
   bufferMs: number;
   jumping: boolean;
+  facing: 1 | -1;
+  dashMs: number;
+  dashCooldownMs: number;
+  dashDir: 1 | -1;
+  airDashesUsed: number;
 }
 
 export interface MovementInput {
   moveX: number;
   jumpHeld: boolean;
-  /** Verdadeiro só no quadro em que o pulo foi apertado. */
+  /** Verdadeiro só no quadro em que o botão foi apertado. */
   jumpPressed: boolean;
+  dashPressed: boolean;
 }
 
 export interface Motion {
@@ -32,10 +44,23 @@ export interface Motion {
   onGround: boolean;
 }
 
+export interface MovementResult {
+  vx: number;
+  vy: number;
+  /** Verdadeiro durante o dash: a cena deve desligar a gravidade do corpo. */
+  ignoreGravity: boolean;
+  state: MovementState;
+}
+
 export const initialMovementState = (): MovementState => ({
   coyoteMs: 0,
   bufferMs: 0,
   jumping: false,
+  facing: 1,
+  dashMs: 0,
+  dashCooldownMs: 0,
+  dashDir: 1,
+  airDashesUsed: 0,
 });
 
 /** Lógica pura de movimentação: não depende do Phaser. */
@@ -45,9 +70,45 @@ export function stepMovement(
   motion: Motion,
   dtMs: number,
   cfg: MovementConfig,
-): { vx: number; vy: number; state: MovementState } {
-  let { coyoteMs, bufferMs, jumping } = state;
+): MovementResult {
+  let { coyoteMs, bufferMs, jumping, facing, dashMs, dashCooldownMs, dashDir, airDashesUsed } =
+    state;
   let { vx, vy } = motion;
+
+  const pack = (ignoreGravity: boolean): MovementResult => ({
+    vx,
+    vy,
+    ignoreGravity,
+    state: { coyoteMs, bufferMs, jumping, facing, dashMs, dashCooldownMs, dashDir, airDashesUsed },
+  });
+
+  if (input.moveX !== 0) facing = input.moveX > 0 ? 1 : -1;
+  dashCooldownMs = Math.max(0, dashCooldownMs - dtMs);
+  if (motion.onGround) airDashesUsed = 0;
+
+  if (dashMs > 0) {
+    dashMs -= dtMs;
+    if (dashMs > 0) {
+      vx = dashDir * cfg.dashSpeed;
+      vy = 0;
+      return pack(true);
+    }
+    dashMs = 0;
+    vx = dashDir * cfg.maxSpeed;
+  } else if (
+    input.dashPressed &&
+    dashCooldownMs === 0 &&
+    (motion.onGround || airDashesUsed < cfg.maxAirDashes)
+  ) {
+    dashMs = cfg.dashMs;
+    dashCooldownMs = cfg.dashCooldownMs;
+    dashDir = facing;
+    if (!motion.onGround) airDashesUsed += 1;
+    jumping = false;
+    vx = dashDir * cfg.dashSpeed;
+    vy = 0;
+    return pack(true);
+  }
 
   coyoteMs = motion.onGround ? cfg.coyoteMs : Math.max(0, coyoteMs - dtMs);
   bufferMs = input.jumpPressed ? cfg.jumpBufferMs : Math.max(0, bufferMs - dtMs);
@@ -73,5 +134,5 @@ export function stepMovement(
   const rate = (input.moveX === 0 ? cfg.deceleration : cfg.acceleration) * control * (dtMs / 1000);
   vx = approach(vx, target, rate);
 
-  return { vx, vy, state: { coyoteMs, bufferMs, jumping } };
+  return pack(false);
 }

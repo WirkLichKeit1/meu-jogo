@@ -20,4 +20,20 @@ Lógica pura, sem Phaser, testada com Vitest. Valores em `src/data/player.ts`.
 | jumpCutFactor | 0.45          |                           |
 | airControl    | 0.85          |                           |
 
-Próximo: dash, ataque, dano e knockback.
+## Dash
+
+- Impulso horizontal na direção em que o jogador olha; durante o dash a gravidade fica desligada
+  e a velocidade vertical é zerada.
+- Recarga (`dashCooldownMs`) contada a partir do início do dash.
+- No ar: `maxAirDashes` dashes por salto; tocar o chão devolve o dash.
+- Teclado: X ou Shift. Touch: botão `>>`.
+- **Temporário**: hoje o dash está sempre disponível. Depois vira habilidade desbloqueável.
+
+| Parâmetro      | Valor inicial | Observação       |
+| -------------- | ------------- | ---------------- |
+| dashSpeed      | 300 px/s      |                  |
+| dashMs         | 160           | distância ~48 px |
+| dashCooldownMs | 450           |                  |
+| maxAirDashes   | 1             |                  |
+
+Próximo: ataque, dano e knockback.

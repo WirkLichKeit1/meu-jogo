@@ -10,4 +10,8 @@ export const PLAYER_MOVEMENT: MovementConfig = {
   jumpBufferMs: 110,
   jumpCutFactor: 0.45,
   airControl: 0.85,
+  dashSpeed: 300,
+  dashMs: 160,
+  dashCooldownMs: 450,
+  maxAirDashes: 1,
 };
