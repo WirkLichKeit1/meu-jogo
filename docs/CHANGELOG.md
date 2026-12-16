@@ -1,8 +1,16 @@
 # Changelog
 
+## 0.10.0 - pacote 10
+
+- Checkpoints (`K`): retorno depois de morrer ou cair. Item `A` desbloqueia o dash (bloqueado no início).
+- Botão `>>` escondido até desbloquear; mensagens na tela; `Effects.celebrate`.
+- Fase 1: 2 checkpoints, 1 item de dash no platô, antes do buraco largo.
+- Partículas voltam ao visual do pacote 9 (o dev achou melhor que o do 9.1).
+- Documento `VERTICAL_SLICE.md` com o status do primeiro marco.
+
 ## 0.9.1 - pacote 9.1
 
-- Partículas: tamanhos variados, encolhem e caem um pouco (ainda provisórias).
+- Partículas com tamanhos variados e queda leve (reprovadas pelo dev; revertidas no 0.9.2).
 - Decisão registrada: comandos apertados durante o atordoamento não são guardados.
 
 ## 0.9.0 - pacote 9

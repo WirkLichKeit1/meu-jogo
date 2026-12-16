@@ -18,6 +18,12 @@ describe('parseLevel', () => {
     expect(lv.enemies.map((e) => e.kind)).toEqual(['chaser', 'flyer']);
   });
 
+  it('lê checkpoints e itens de habilidade', () => {
+    const lv = parseLevel('PKA\n###');
+    expect(lv.checkpoints).toEqual([{ x: 24, y: 16 }]);
+    expect(lv.pickups).toEqual([{ kind: 'dash', at: { x: 40, y: 16 } }]);
+  });
+
   it('lê o alvo de treino', () => {
     expect(parseLevel('P.T\n###').dummy).toEqual({ x: 40, y: 16 });
   });
@@ -55,6 +61,11 @@ describe('mergeSolidRuns', () => {
 
 describe('level1.txt', () => {
   const lv = parseLevel(level1);
+  it('tem checkpoints e o item do dash', () => {
+    expect(lv.checkpoints.length).toBeGreaterThanOrEqual(2);
+    expect(lv.pickups.map((p) => p.kind)).toEqual(['dash']);
+  });
+
   it('é válido e tem chão, inimigos e alvo', () => {
     expect(lv.rows).toBe(17);
     const kinds = new Set(lv.enemies.map((e) => e.kind));

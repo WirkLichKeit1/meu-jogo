@@ -107,4 +107,16 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
 | inimigo morto  | 110 ms | 80 ms, leve   | 12         |
 | jogador ferido | 90 ms  | 160 ms, forte | 8          |
 
-Próximo: a definir (habilidade desbloqueável, checkpoints, salas).
+## Checkpoints e habilidades (pacote 10)
+
+- **Checkpoint** (`K` no mapa): ao encostar, fica verde, mostra "Checkpoint" e vira o ponto de
+  retorno. Morrer ou cair num buraco leva ao último checkpoint ativo (ou ao início, se nenhum).
+- **Dash bloqueado no início.** O item `A` (losango amarelo) o desbloqueia: aparece o botão `>>`
+  e a mensagem "Dash desbloqueado!". Teclado: X ou Shift. Antes disso, o dash não funciona.
+- **Porta de acesso:** o buraco largo (6 tiles) só se atravessa com pulo + dash. O item fica no
+  platô, antes dele.
+- Checkpoint e habilidades ficam só em memória: recarregar a página reinicia tudo. Salvamento
+  é da Fase 7.
+- Lógica pura em `src/systems/world/checkpoints.ts` e `src/systems/progress/abilities.ts`.
+
+Próximo: chefe, interface mínima e sons (ver `VERTICAL_SLICE.md`).

@@ -13,12 +13,15 @@ import { Walker } from '../entities/Walker';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
 import { knockbackVelocity } from '../systems/combat/knockback';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
+import { initialAbilities, unlockAbility } from '../systems/progress/abilities';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
+import { touchedCheckpoint } from '../systems/world/checkpoints';
 import {
   mergeSolidRuns,
   parseLevel,
   type EnemySpawn,
   type LevelData,
+  type Point,
 } from '../systems/world/level';
 import { boundsOf } from '../utils/bounds';
 import { rectsOverlap, type Rect } from '../utils/geometry';
@@ -35,6 +38,12 @@ const FALL_MARGIN = 32;
 /** Cena de teste: fase em texto, câmera que segue o jogador, combate provisório. */
 export class GameScene extends Phaser.Scene {
   private level!: LevelData;
+  private abilities = initialAbilities();
+  private checkpoints: { rect: Rect; box: Box; base: Point }[] = [];
+  private activeCheckpoint: number | null = null;
+  private pickups: { kind: 'dash'; box: Box; collected: boolean }[] = [];
+  private dashButton: Array<Box | Phaser.GameObjects.Text> = [];
+  private messageText!: Phaser.GameObjects.Text;
   private fx!: Effects;
   private player!: Box;
   private dummy: Box | null = null;
@@ -99,6 +108,16 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.enemies = level.enemies.map((spawn) => this.spawnEnemy(spawn));
+    this.checkpoints = level.checkpoints.map((base) => ({
+      base,
+      rect: { x: base.x - 12, y: base.y - 32, width: 24, height: 32 },
+      box: this.add.rectangle(base.x, base.y - 14, 4, 28, COLORS.checkpointOff),
+    }));
+    this.pickups = level.pickups.map((p) => {
+      const box = this.add.rectangle(p.at.x, p.at.y - 10, 10, 10, COLORS.pickup).setAngle(45);
+      this.tweens.add({ targets: box, scale: 1.3, yoyo: true, repeat: -1, duration: 500 });
+      return { kind: p.kind, box, collected: false };
+    });
     this.player = this.add.rectangle(
       level.playerStart.x,
       level.playerStart.y - PLAYER_SIZE.height / 2,
@@ -124,11 +143,17 @@ export class GameScene extends Phaser.Scene {
     this.attackKeys = this.addKeys([codes.Z, codes.C]);
     this.createTouchButtons();
     this.createFullscreenButton();
+    for (const part of this.dashButton) part.setVisible(this.abilities.dash);
 
     const hud = { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text };
     this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0);
     this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0);
     this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0);
+    this.messageText = this.add
+      .text(GAME_WIDTH / 2, 44, '', { ...hud, fontSize: '12px' })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setAlpha(0);
   }
 
   update(_time: number, delta: number): void {
@@ -157,7 +182,12 @@ export class GameScene extends Phaser.Scene {
     } else {
       const result = stepMovement(
         this.motion,
-        { moveX: (right ? 1 : 0) - (left ? 1 : 0), jumpHeld, jumpPressed, dashPressed },
+        {
+          moveX: (right ? 1 : 0) - (left ? 1 : 0),
+          jumpHeld,
+          jumpPressed,
+          dashPressed: dashPressed && this.abilities.dash,
+        },
         { vx: body.velocity.x, vy: body.velocity.y, onGround: body.blocked.down },
         delta,
         PLAYER_MOVEMENT,
@@ -172,6 +202,8 @@ export class GameScene extends Phaser.Scene {
     this.updateAttack();
     for (const e of this.enemies) e.update(delta);
     this.checkContactDamage();
+    this.checkCheckpoints();
+    this.checkPickups();
     if (this.player.y > this.level.heightPx + FALL_MARGIN) this.respawnPlayer();
 
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
@@ -239,6 +271,47 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private respawnPoint(): Point {
+    return this.activeCheckpoint === null
+      ? this.level.playerStart
+      : this.checkpoints[this.activeCheckpoint].base;
+  }
+
+  private checkCheckpoints(): void {
+    const touched = touchedCheckpoint(
+      boundsOf(this.player),
+      this.checkpoints.map((c) => c.rect),
+    );
+    if (touched === null || touched === this.activeCheckpoint) return;
+    this.activeCheckpoint = touched;
+    this.checkpoints.forEach((c, i) =>
+      c.box.setFillStyle(i === touched ? COLORS.checkpoint : COLORS.checkpointOff),
+    );
+    const { base } = this.checkpoints[touched];
+    this.fx.celebrate(base.x, base.y - 14, COLORS.checkpoint);
+    this.showMessage('Checkpoint');
+  }
+
+  private checkPickups(): void {
+    const playerBounds = boundsOf(this.player);
+    for (const p of this.pickups) {
+      if (p.collected || !rectsOverlap(playerBounds, boundsOf(p.box))) continue;
+      p.collected = true;
+      this.tweens.killTweensOf(p.box);
+      p.box.setVisible(false);
+      this.abilities = unlockAbility(this.abilities, p.kind);
+      for (const part of this.dashButton) part.setVisible(true);
+      this.fx.celebrate(p.box.x, p.box.y, COLORS.pickup);
+      this.showMessage('Dash desbloqueado!  (botão >> ou tecla X)');
+    }
+  }
+
+  private showMessage(text: string): void {
+    this.tweens.killTweensOf(this.messageText);
+    this.messageText.setText(text).setAlpha(1);
+    this.tweens.add({ targets: this.messageText, alpha: 0, delay: 1600, duration: 400 });
+  }
+
   private spawnEnemy(spawn: EnemySpawn): Enemy {
     switch (spawn.kind) {
       case 'walker':
@@ -258,7 +331,8 @@ export class GameScene extends Phaser.Scene {
     if (resetHealth) this.playerHealth = createHealth(PLAYER_HEALTH.maxHp);
     this.motion = initialMovementState();
     this.attack = initialAttackState();
-    this.body2().reset(this.level.playerStart.x, this.level.playerStart.y - PLAYER_SIZE.height / 2);
+    const at = this.respawnPoint();
+    this.body2().reset(at.x, at.y - PLAYER_SIZE.height / 2);
   }
 
   private body2(): Phaser.Physics.Arcade.Body {
@@ -280,7 +354,7 @@ export class GameScene extends Phaser.Scene {
     this.makeButton(36, y, '<', 'left');
     this.makeButton(92, y, '>', 'right');
     this.makeButton(GAME_WIDTH - 40, y, '^', 'jump');
-    this.makeButton(GAME_WIDTH - 96, y, '>>', 'dash');
+    this.dashButton = this.makeButton(GAME_WIDTH - 96, y, '>>', 'dash');
     this.makeButton(GAME_WIDTH - 68, y - 50, '*', 'attack');
   }
 
@@ -298,12 +372,17 @@ export class GameScene extends Phaser.Scene {
     btn.on('pointerup', () => toggleFullscreen(this.scale));
   }
 
-  private makeButton(x: number, y: number, label: string, key: ButtonKey): void {
+  private makeButton(
+    x: number,
+    y: number,
+    label: string,
+    key: ButtonKey,
+  ): Array<Box | Phaser.GameObjects.Text> {
     const btn = this.add
       .rectangle(x, y, 44, 44, COLORS.button, 0.18)
       .setScrollFactor(0)
       .setInteractive();
-    this.add
+    const text = this.add
       .text(x, y, label, { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
       .setOrigin(0.5)
       .setScrollFactor(0);
@@ -321,5 +400,6 @@ export class GameScene extends Phaser.Scene {
     btn.on('pointerdown', set(true));
     btn.on('pointerup', set(false));
     btn.on('pointerout', set(false));
+    return [btn, text];
   }
 }

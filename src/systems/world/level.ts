@@ -14,6 +14,11 @@ export interface EnemySpawn {
 
 const ENEMY_SYMBOLS: Record<string, EnemyKind> = { W: 'walker', C: 'chaser', F: 'flyer' };
 
+export interface PickupSpawn {
+  kind: 'dash';
+  at: Point;
+}
+
 export interface LevelData {
   cols: number;
   rows: number;
@@ -25,12 +30,14 @@ export interface LevelData {
   /** Posições são o centro da base do tile marcado. */
   playerStart: Point;
   enemies: EnemySpawn[];
+  checkpoints: Point[];
+  pickups: PickupSpawn[];
   dummy: Point | null;
 }
 
 /**
  * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
- * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino. Linhas em branco são ignoradas.
+ * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash. Linhas em branco são ignoradas.
  */
 export function parseLevel(text: string, tileSize = 16): LevelData {
   const lines = text
@@ -42,6 +49,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
   const cols = lines[0].length;
   const solid: boolean[][] = [];
   const enemies: EnemySpawn[] = [];
+  const checkpoints: Point[] = [];
+  const pickups: PickupSpawn[] = [];
   const starts: Point[] = [];
   let dummy: Point | null = null;
 
@@ -63,6 +72,12 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
           break;
         case 'T':
           dummy = point;
+          break;
+        case 'K':
+          checkpoints.push(point);
+          break;
+        case 'A':
+          pickups.push({ kind: 'dash', at: point });
           break;
         default: {
           const kind = ENEMY_SYMBOLS[ch];
@@ -90,6 +105,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
     solid,
     playerStart: starts[0],
     enemies,
+    checkpoints,
+    pickups,
     dummy,
   };
 }

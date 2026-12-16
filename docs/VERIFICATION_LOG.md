@@ -21,7 +21,8 @@ Duas classificações separadas, para não confundir "compila" com "é bom de jo
 | 8      | `npm run check` ok; 64 testes         | `check` e Actions ok; aviso (tempo suficiente), perseguição e retorno, voadores alcançáveis, dificuldade, golpes e 60 FPS ok; **problema**: perseguidor travava ao subir na plataforma (corrigido no 8.1)                  |
 | 8.1    | `npm run check` ok; 67 testes         | `check` e Actions ok; perseguidor deixou de vibrar embaixo do jogador em plataformas (causa confirmada)                                                                                                                    |
 | 9      | `npm run check` ok; 74 testes         | `check` e Actions ok; pausa no acerto, pausa de morte e tremores ok; partículas legíveis mas sem beleza (provisório, depende da arte); 60 FPS; comandos durante o atordoamento: dev decidiu que não precisam ser guardados |
-| 9.1    | `npm run check` ok; 74 testes         | **pendente**: partículas com tamanhos variados e queda leve                                                                                                                                                                |
+| 9.1    | `npm run check` ok; 74 testes         | partículas do 9.1 reprovadas: as do pacote 9 eram melhores (revertido no próximo pacote)                                                                                                                                   |
+| 10     | `npm run check` ok; 81 testes         | **pendente**: dash bloqueado no início, item no platô, botão `>>` aparece, checkpoints, retorno ao morrer e cair, partículas revertidas                                                                                    |
 
 ## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
 

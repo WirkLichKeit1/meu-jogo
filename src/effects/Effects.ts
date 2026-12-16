@@ -43,6 +43,11 @@ export class Effects {
     this.freeze(EFFECTS.hitstopMs.playerHit);
   }
 
+  /** Explosão de comemoração (checkpoint, habilidade), sem pausa nem tremor. */
+  celebrate(x: number, y: number, color: number): void {
+    this.burst(x, y, color, 10, 30);
+  }
+
   private freeze(ms: number): void {
     if (!EFFECTS.enabled) return;
     const wasFrozen = this.frozen;
@@ -56,20 +61,17 @@ export class Effects {
 
   private burst(x: number, y: number, color: number, count: number, distance: number): void {
     if (!EFFECTS.enabled) return;
-    burstTargets(count, distance).forEach((t, i) => {
-      const size = 2 + (i % 3);
-      const p = this.scene.add.rectangle(x, y, size, size, color);
+    for (const t of burstTargets(count, distance)) {
+      const p = this.scene.add.rectangle(x, y, 3, 3, color);
       this.scene.tweens.add({
         targets: p,
         x: x + t.dx,
-        // as partículas caem um pouco enquanto somem
-        y: y + t.dy + 10,
+        y: y + t.dy,
         alpha: 0,
-        scale: 0.3,
         duration: 260,
         ease: 'Quad.easeOut',
         onComplete: () => p.destroy(),
       });
-    });
+    }
   }
 }
