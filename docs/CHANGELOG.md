@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 - pacote 8.1
+
+- Perseguidor considera a altura do jogador (não persegue quem está em outra plataforma) e para ao chegar embaixo, em vez de vibrar.
+
 ## 0.8.0 - pacote 8
 
 - Inimigos perseguidor (`C`) e voador (`F`), com lógica pura e testes.

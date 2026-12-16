@@ -235,7 +235,11 @@ export class GameScene extends Phaser.Scene {
       case 'walker':
         return new Walker(this, spawn.at);
       case 'chaser':
-        return new Chaser(this, spawn.at, () => this.player.x);
+        return new Chaser(this, spawn.at, () => ({
+          x: this.player.x,
+          y: this.player.y,
+          grounded: this.body2().blocked.down,
+        }));
       case 'flyer':
         return new Flyer(this, spawn.at);
     }

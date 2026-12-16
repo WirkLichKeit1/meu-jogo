@@ -29,6 +29,8 @@ export const ENEMY_CHASER = {
   chaseSpeed: 75,
   returnSpeed: 45,
   alertMs: 350,
+  verticalRange: 24,
+  stopRange: 4,
 };
 
 export const ENEMY_FLYER = {
