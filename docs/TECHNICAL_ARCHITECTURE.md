@@ -28,6 +28,9 @@ src/scenes/  Boot -> Menu -> Game
 src/systems/ lógica de jogo sem Phaser (player/movement)
 src/data/    parâmetros de conteúdo (player)
 src/utils/   funções puras
+src/systems/world/ leitura de mapas em texto e fusão de tiles
+src/entities/     objetos de jogo com Phaser (Walker)
+src/data/levels/  fases em texto (ver docs/LEVEL_FORMAT.md)
 ```
 
 Resolução lógica 480x270, escala FIT, pixel art ligado, 4 ponteiros ativos (multitoque).
@@ -42,3 +45,9 @@ Resolução lógica 480x270, escala FIT, pixel art ligado, 4 ponteiros ativos (m
 Scripts: `lint`, `format`, `format:check`, `test`, `check`.
 Testes ficam ao lado do código (`*.test.ts`) e cobrem lógica independente do Phaser.
 Resultados e classificação de verificação: `docs/VERIFICATION_LOG.md`.
+
+## Mundo e câmera (pacote 7)
+
+A fase é lida de um arquivo de texto (`?raw` do Vite). A colisão usa retângulos estáticos de física
+fundidos a partir dos tiles. A câmera segue o jogador, limitada ao tamanho da fase, com zona morta.
+HUD e botões usam `setScrollFactor(0)`.

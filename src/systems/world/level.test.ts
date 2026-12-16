@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import level1 from '../../data/levels/level1.txt?raw';
+import { mergeSolidRuns, parseLevel } from './level';
+
+describe('parseLevel', () => {
+  it('lê tamanho, blocos e posições', () => {
+    const lv = parseLevel('....\n.P.W\n####\n');
+    expect(lv.cols).toBe(4);
+    expect(lv.rows).toBe(3);
+    expect(lv.solid[2]).toEqual([true, true, true, true]);
+    expect(lv.playerStart).toEqual({ x: 24, y: 32 });
+    expect(lv.walkers).toEqual([{ x: 56, y: 32 }]);
+    expect(lv.dummy).toBeNull();
+  });
+
+  it('lê o alvo de treino', () => {
+    expect(parseLevel('P.T\n###').dummy).toEqual({ x: 40, y: 16 });
+  });
+
+  it('recusa linhas com larguras diferentes', () => {
+    expect(() => parseLevel('P..\n##')).toThrow(/Linha 2/);
+  });
+
+  it('recusa símbolo desconhecido', () => {
+    expect(() => parseLevel('P?.\n###')).toThrow(/desconhecido/);
+  });
+
+  it('exige exatamente um P', () => {
+    expect(() => parseLevel('...\n###')).toThrow(/exatamente um/);
+    expect(() => parseLevel('P.P\n###')).toThrow(/exatamente um/);
+  });
+});
+
+describe('mergeSolidRuns', () => {
+  it('junta tiles vizinhos na horizontal', () => {
+    const lv = parseLevel('P...\n####');
+    expect(mergeSolidRuns(lv.solid, 16)).toEqual([{ x: 0, y: 16, width: 64, height: 16 }]);
+  });
+
+  it('junta blocos iguais empilhados na vertical', () => {
+    const lv = parseLevel('P..\n##.\n##.');
+    expect(mergeSolidRuns(lv.solid, 16)).toEqual([{ x: 0, y: 16, width: 32, height: 32 }]);
+  });
+
+  it('mantém separados os trechos que não se encaixam', () => {
+    const lv = parseLevel('P...\n##.#');
+    expect(mergeSolidRuns(lv.solid, 16)).toHaveLength(2);
+  });
+});
+
+describe('level1.txt', () => {
+  const lv = parseLevel(level1);
+  it('é válido e tem chão, inimigos e alvo', () => {
+    expect(lv.rows).toBe(17);
+    expect(lv.walkers.length).toBeGreaterThanOrEqual(2);
+    expect(lv.dummy).not.toBeNull();
+    expect(lv.solid[lv.rows - 1].some(Boolean)).toBe(true);
+  });
+});

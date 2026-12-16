@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - pacote 7
+
+- Fases em texto (`level1.txt`), parser com validação e fusão de tiles em retângulos de colisão.
+- Câmera que segue o jogador; fase de 90x17 tiles com buracos, plataformas, platô e torre.
+- Classe `Walker`; 3 inimigos patrulheiros na fase; cair num buraco volta ao início.
+
 ## 0.6.0 - Fase 2, pacote 6
 
 - Vida, invulnerabilidade, atordoamento e knockback (lógica pura + testes).

@@ -46,4 +46,5 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fases 4 a 8
 
-Pendentes: Mundo e exploração, Progressão, Conteúdo avançado, Persistência e interface, Polimento.
+Mundo e exploração: pipeline de mapas começou (formato em texto, pacote 7); o resto está pendente.
+Pendentes: Progressão, Conteúdo avançado, Persistência e interface, Polimento.

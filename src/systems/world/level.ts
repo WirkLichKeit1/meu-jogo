@@ -1,0 +1,121 @@
+import type { Rect } from '../../utils/geometry';
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface LevelData {
+  cols: number;
+  rows: number;
+  tileSize: number;
+  widthPx: number;
+  heightPx: number;
+  /** solid[linha][coluna] */
+  solid: boolean[][];
+  /** Posições são o centro da base do tile marcado. */
+  playerStart: Point;
+  walkers: Point[];
+  dummy: Point | null;
+}
+
+/**
+ * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
+ * `W` inimigo patrulheiro, `T` alvo de treino. Linhas em branco são ignoradas.
+ */
+export function parseLevel(text: string, tileSize = 16): LevelData {
+  const lines = text
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter((l) => l.length > 0);
+  if (lines.length === 0) throw new Error('Mapa vazio');
+
+  const cols = lines[0].length;
+  const solid: boolean[][] = [];
+  const walkers: Point[] = [];
+  const starts: Point[] = [];
+  let dummy: Point | null = null;
+
+  lines.forEach((line, r) => {
+    if (line.length !== cols) {
+      throw new Error(`Linha ${r + 1}: largura ${line.length}, esperado ${cols}`);
+    }
+    const row: boolean[] = [];
+    [...line].forEach((ch, c) => {
+      const point = { x: c * tileSize + tileSize / 2, y: (r + 1) * tileSize };
+      switch (ch) {
+        case '#':
+          row.push(true);
+          return;
+        case '.':
+          break;
+        case 'P':
+          starts.push(point);
+          break;
+        case 'W':
+          walkers.push(point);
+          break;
+        case 'T':
+          dummy = point;
+          break;
+        default:
+          throw new Error(`Linha ${r + 1}, coluna ${c + 1}: símbolo desconhecido "${ch}"`);
+      }
+      row.push(false);
+    });
+    solid.push(row);
+  });
+
+  if (starts.length !== 1) {
+    throw new Error(`O mapa precisa de exatamente um "P" (encontrado: ${starts.length})`);
+  }
+
+  return {
+    cols,
+    rows: lines.length,
+    tileSize,
+    widthPx: cols * tileSize,
+    heightPx: lines.length * tileSize,
+    solid,
+    playerStart: starts[0],
+    walkers,
+    dummy,
+  };
+}
+
+/** Junta tiles sólidos vizinhos em poucos retângulos (menos corpos de física). */
+export function mergeSolidRuns(solid: boolean[][], tileSize: number): Rect[] {
+  const out: Rect[] = [];
+  const open = new Map<string, Rect>();
+
+  solid.forEach((row, r) => {
+    const current = new Set<string>();
+    let c = 0;
+    while (c < row.length) {
+      if (!row[c]) {
+        c += 1;
+        continue;
+      }
+      const start = c;
+      while (c < row.length && row[c]) c += 1;
+      const key = `${start}:${c - start}`;
+      const prev = open.get(key);
+      if (prev && prev.y + prev.height === r * tileSize) {
+        prev.height += tileSize;
+      } else {
+        const rect = {
+          x: start * tileSize,
+          y: r * tileSize,
+          width: (c - start) * tileSize,
+          height: tileSize,
+        };
+        out.push(rect);
+        open.set(key, rect);
+      }
+      current.add(key);
+    }
+    for (const key of [...open.keys()]) if (!current.has(key)) open.delete(key);
+  });
+
+  return out;
+}

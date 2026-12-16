@@ -2,40 +2,34 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
-import {
-  ENEMY_WALKER,
-  PLAYER_ATTACK_DAMAGE,
-  PLAYER_HEALTH,
-  PLAYER_KNOCKBACK,
-} from '../data/combat';
+import { PLAYER_ATTACK_DAMAGE, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
+import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
+import { Walker } from '../entities/Walker';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
 import { knockbackVelocity } from '../systems/combat/knockback';
-import { patrolDirection } from '../systems/enemy/patrol';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
+import { mergeSolidRuns, parseLevel, type LevelData } from '../systems/world/level';
+import { boundsOf } from '../utils/bounds';
 import { rectsOverlap, type Rect } from '../utils/geometry';
 
 type ButtonKey = 'left' | 'right' | 'jump' | 'dash' | 'attack';
 type Hold = { left: boolean; right: boolean; jump: boolean };
 type Box = Phaser.GameObjects.Rectangle;
 
-const PLAYER_START = { x: 60, y: 100 };
-const ENEMY_START = { x: 200, y: 200 };
-const DUMMY: Rect = { x: 262, y: GAME_HEIGHT - 40 - 32, width: 16, height: 32 };
+const PLAYER_SIZE = { width: 14, height: 22 };
+const DUMMY_SIZE = { width: 16, height: 32 };
+/** Altura abaixo do mapa a partir da qual o jogador conta como caído. */
+const FALL_MARGIN = 32;
 
-const boundsOf = (o: Box): Rect => ({
-  x: o.x - o.width / 2,
-  y: o.y - o.height / 2,
-  width: o.width,
-  height: o.height,
-});
-
-/** Cena de teste: movimentação, dash, golpe provisório, alvo de treino e um inimigo. */
+/** Cena de teste: fase em texto, câmera que segue o jogador, combate provisório. */
 export class GameScene extends Phaser.Scene {
+  private level!: LevelData;
   private player!: Box;
-  private enemy!: Box;
-  private dummy!: Box;
+  private dummy: Box | null = null;
+  private dummyRect: Rect | null = null;
+  private walkers: Walker[] = [];
   private hitboxView!: Box;
   private dummyText!: Phaser.GameObjects.Text;
   private lifeText!: Phaser.GameObjects.Text;
@@ -50,10 +44,6 @@ export class GameScene extends Phaser.Scene {
   private motion = initialMovementState();
   private attack = initialAttackState();
   private playerHealth = createHealth(PLAYER_HEALTH.maxHp);
-  private enemyHealth = createHealth(ENEMY_WALKER.hp);
-  private enemyDir: 1 | -1 = 1;
-  private enemyAlive = true;
-  private enemyLastSwing = 0;
   private dummyHits = 0;
   private dummyLastSwing = 0;
 
@@ -62,32 +52,60 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    const solids = [
-      this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT - 20, GAME_WIDTH, 40, COLORS.ground),
-      this.add.rectangle(210, 190, 90, 10, COLORS.ground),
-      this.add.rectangle(340, 150, 90, 10, COLORS.ground),
-    ];
+    const level = parseLevel(level1Text);
+    this.level = level;
+    this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx);
+    // Só o fundo fica aberto: cair num buraco faz o jogador voltar ao início.
+    this.physics.world.setBoundsCollision(true, true, true, false);
 
-    this.dummy = this.add.rectangle(
-      DUMMY.x + DUMMY.width / 2,
-      DUMMY.y + DUMMY.height / 2,
-      DUMMY.width,
-      DUMMY.height,
-      COLORS.dummy,
+    const solids = mergeSolidRuns(level.solid, level.tileSize).map((r) => {
+      const block = this.add.rectangle(
+        r.x + r.width / 2,
+        r.y + r.height / 2,
+        r.width,
+        r.height,
+        COLORS.ground,
+      );
+      this.physics.add.existing(block, true);
+      return block;
+    });
+
+    if (level.dummy) {
+      const { x, y } = level.dummy;
+      this.dummyRect = {
+        x: x - DUMMY_SIZE.width / 2,
+        y: y - DUMMY_SIZE.height,
+        width: DUMMY_SIZE.width,
+        height: DUMMY_SIZE.height,
+      };
+      this.dummy = this.add.rectangle(
+        x,
+        y - DUMMY_SIZE.height / 2,
+        DUMMY_SIZE.width,
+        DUMMY_SIZE.height,
+        COLORS.dummy,
+      );
+    }
+
+    this.walkers = level.walkers.map((p) => new Walker(this, { x: p.x, y: p.y - 9 }));
+    this.player = this.add.rectangle(
+      level.playerStart.x,
+      level.playerStart.y - PLAYER_SIZE.height / 2,
+      PLAYER_SIZE.width,
+      PLAYER_SIZE.height,
+      COLORS.player,
     );
-    this.enemy = this.add.rectangle(ENEMY_START.x, ENEMY_START.y, 14, 18, COLORS.enemy);
-    this.player = this.add.rectangle(PLAYER_START.x, PLAYER_START.y, 14, 22, COLORS.player);
     this.hitboxView = this.add.rectangle(0, 0, 1, 1, COLORS.hitbox, 0.35).setVisible(false);
 
-    for (const body of [this.player, this.enemy]) {
-      this.physics.add.existing(body);
-      (body.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
-    }
-    for (const solid of solids) {
-      this.physics.add.existing(solid, true);
-      this.physics.add.collider(this.player, solid);
-      this.physics.add.collider(this.enemy, solid);
-    }
+    this.physics.add.existing(this.player);
+    this.body2().setCollideWorldBounds(true);
+    this.physics.add.collider(this.player, solids);
+    for (const w of this.walkers) this.physics.add.collider(w.box, solids);
+
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, level.widthPx, level.heightPx);
+    cam.startFollow(this.player, true, 0.12, 0.12);
+    cam.setDeadzone(28, 16);
 
     this.cursors = this.input.keyboard?.createCursorKeys();
     const codes = Phaser.Input.Keyboard.KeyCodes;
@@ -104,10 +122,9 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.playerHealth = tickHealth(this.playerHealth, delta);
-    this.enemyHealth = tickHealth(this.enemyHealth, delta);
     const stunned = this.playerHealth.stunMs > 0;
 
-    const body = this.body2(this.player);
+    const body = this.body2();
     const k = this.cursors;
     const left = this.hold.left || !!k?.left.isDown;
     const right = this.hold.right || !!k?.right.isDown;
@@ -139,8 +156,9 @@ export class GameScene extends Phaser.Scene {
 
     this.attack = stepAttack(this.attack, attackPressed && !stunned, delta, PLAYER_ATTACK);
     this.updateAttack();
-    this.updateEnemy();
+    for (const w of this.walkers) w.update(delta);
     this.checkContactDamage();
+    if (this.player.y > this.level.heightPx + FALL_MARGIN) this.respawnPlayer();
 
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
     this.player.setAlpha(blink ? 0.35 : 1);
@@ -166,86 +184,53 @@ export class GameScene extends Phaser.Scene {
       .setVisible(true);
 
     const swing = this.attack.swingId;
-    if (this.dummyLastSwing !== swing && rectsOverlap(hb, DUMMY)) {
-      this.dummyLastSwing = swing;
-      this.dummyHits += 1;
-      this.dummyText.setText(`golpes: ${this.dummyHits}`);
-      this.flash(this.dummy, COLORS.dummy);
+    if (this.dummy && this.dummyRect && this.dummyLastSwing !== swing) {
+      if (rectsOverlap(hb, this.dummyRect)) {
+        this.dummyLastSwing = swing;
+        this.dummyHits += 1;
+        this.dummyText.setText(`golpes: ${this.dummyHits}`);
+        const dummy = this.dummy;
+        dummy.setFillStyle(COLORS.dash);
+        this.time.delayedCall(90, () => dummy.setFillStyle(COLORS.dummy));
+      }
     }
-    if (
-      this.enemyAlive &&
-      this.enemyLastSwing !== swing &&
-      rectsOverlap(hb, boundsOf(this.enemy))
-    ) {
-      this.enemyLastSwing = swing;
-      this.hurtEnemy();
+    for (const w of this.walkers) {
+      if (w.alive && w.lastSwing !== swing && rectsOverlap(hb, boundsOf(w.box))) {
+        w.lastSwing = swing;
+        w.hurt(this.player.x);
+      }
     }
-  }
-
-  private hurtEnemy(): void {
-    const r = takeDamage(this.enemyHealth, PLAYER_ATTACK_DAMAGE, {
-      invulnMs: 0,
-      stunMs: ENEMY_WALKER.stunMs,
-    });
-    this.enemyHealth = r.health;
-    this.flash(this.enemy, COLORS.enemy);
-    const dir = this.enemy.x >= this.player.x ? 1 : -1;
-    this.body2(this.enemy).setVelocityX(dir * ENEMY_WALKER.knockbackX);
-
-    if (!isDead(this.enemyHealth)) return;
-    this.enemyAlive = false;
-    this.enemy.setVisible(false);
-    this.body2(this.enemy).enable = false;
-    this.time.delayedCall(ENEMY_WALKER.respawnMs, () => {
-      this.enemyHealth = createHealth(ENEMY_WALKER.hp);
-      this.body2(this.enemy).enable = true;
-      this.body2(this.enemy).reset(ENEMY_START.x, ENEMY_START.y);
-      this.enemy.setVisible(true);
-      this.enemyAlive = true;
-    });
-  }
-
-  private updateEnemy(): void {
-    if (!this.enemyAlive || this.enemyHealth.stunMs > 0) return;
-    this.enemyDir = patrolDirection(
-      this.enemy.x,
-      this.enemyDir,
-      ENEMY_WALKER.patrolMinX,
-      ENEMY_WALKER.patrolMaxX,
-    );
-    this.body2(this.enemy).setVelocityX(this.enemyDir * ENEMY_WALKER.speed);
   }
 
   private checkContactDamage(): void {
-    if (!this.enemyAlive || !rectsOverlap(boundsOf(this.player), boundsOf(this.enemy))) return;
-    const r = takeDamage(this.playerHealth, ENEMY_WALKER.contactDamage, PLAYER_HEALTH.hit);
-    if (!r.applied) return;
-    this.playerHealth = r.health;
-    const kb = knockbackVelocity(
-      this.enemy.x,
-      this.player.x,
-      PLAYER_KNOCKBACK.speedX,
-      PLAYER_KNOCKBACK.speedY,
-    );
-    this.body2(this.player).setVelocity(kb.vx, kb.vy);
-    this.motion = { ...this.motion, dashMs: 0, jumping: false };
-    if (isDead(this.playerHealth)) this.respawnPlayer();
+    const playerBounds = boundsOf(this.player);
+    for (const w of this.walkers) {
+      if (!w.alive || !rectsOverlap(playerBounds, boundsOf(w.box))) continue;
+      const r = takeDamage(this.playerHealth, PLAYER_ATTACK_DAMAGE, PLAYER_HEALTH.hit);
+      if (!r.applied) return;
+      this.playerHealth = r.health;
+      const kb = knockbackVelocity(
+        w.box.x,
+        this.player.x,
+        PLAYER_KNOCKBACK.speedX,
+        PLAYER_KNOCKBACK.speedY,
+      );
+      this.body2().setVelocity(kb.vx, kb.vy);
+      this.motion = { ...this.motion, dashMs: 0, jumping: false };
+      if (isDead(this.playerHealth)) this.respawnPlayer(true);
+      return;
+    }
   }
 
-  private respawnPlayer(): void {
-    this.playerHealth = createHealth(PLAYER_HEALTH.maxHp);
+  private respawnPlayer(resetHealth = false): void {
+    if (resetHealth) this.playerHealth = createHealth(PLAYER_HEALTH.maxHp);
     this.motion = initialMovementState();
     this.attack = initialAttackState();
-    this.body2(this.player).reset(PLAYER_START.x, PLAYER_START.y);
+    this.body2().reset(this.level.playerStart.x, this.level.playerStart.y - PLAYER_SIZE.height / 2);
   }
 
-  private flash(target: Box, base: number): void {
-    target.setFillStyle(COLORS.dash);
-    this.time.delayedCall(90, () => target.setFillStyle(base));
-  }
-
-  private body2(obj: Box): Phaser.Physics.Arcade.Body {
-    return obj.body as Phaser.Physics.Arcade.Body;
+  private body2(): Phaser.Physics.Arcade.Body {
+    return this.player.body as Phaser.Physics.Arcade.Body;
   }
 
   private addKeys(codes: number[]): Phaser.Input.Keyboard.Key[] {
