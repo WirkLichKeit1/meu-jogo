@@ -19,7 +19,8 @@ Duas classificações separadas, para não confundir "compila" com "é bom de jo
 | 6      | `npm run check` ok; 44 testes         | `check` e Actions ok; dano, knockback, invulnerabilidade (testada com dash, pois o knockback afasta demais), 3 golpes para derrotar, respawn em 2 s, morte e volta ao início, dificuldade e 60-61 FPS ok  |
 | 7      | `npm run check` ok; 53 testes         | `check` e Actions ok; botões com câmera em movimento, câmera, buracos (ida e volta), plataformas, patrulha, queda e 60-61 FPS ok                                                                          |
 | 8      | `npm run check` ok; 64 testes         | `check` e Actions ok; aviso (tempo suficiente), perseguição e retorno, voadores alcançáveis, dificuldade, golpes e 60 FPS ok; **problema**: perseguidor travava ao subir na plataforma (corrigido no 8.1) |
-| 8.1    | `npm run check` ok; 67 testes         | **pendente**: perseguidor com o jogador em plataformas                                                                                                                                                    |
+| 8.1    | `npm run check` ok; 67 testes         | `check` e Actions ok; perseguidor deixou de vibrar embaixo do jogador em plataformas (causa confirmada)                                                                                                   |
+| 9      | `npm run check` ok; 74 testes         | **pendente**: sensação da pausa no acerto, tremor de tela, partículas, FPS durante os efeitos                                                                                                             |
 
 ## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
 

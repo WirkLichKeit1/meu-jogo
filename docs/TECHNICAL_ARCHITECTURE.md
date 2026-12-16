@@ -29,6 +29,7 @@ src/systems/ lógica de jogo sem Phaser (player/movement)
 src/data/    parâmetros de conteúdo (player)
 src/utils/   funções puras
 src/systems/world/ leitura de mapas em texto e fusão de tiles
+src/effects/      pausa no acerto, tremor e partículas (Phaser)
 src/entities/     objetos de jogo com Phaser (Enemy, Walker, Chaser, Flyer)
 src/data/levels/  fases em texto (ver docs/LEVEL_FORMAT.md)
 ```

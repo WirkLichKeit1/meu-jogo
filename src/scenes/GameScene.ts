@@ -5,6 +5,7 @@ import { PLAYER_ATTACK } from '../data/attack';
 import { PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
+import { Effects } from '../effects/Effects';
 import { Chaser } from '../entities/Chaser';
 import type { Enemy } from '../entities/Enemy';
 import { Flyer } from '../entities/Flyer';
@@ -34,6 +35,7 @@ const FALL_MARGIN = 32;
 /** Cena de teste: fase em texto, câmera que segue o jogador, combate provisório. */
 export class GameScene extends Phaser.Scene {
   private level!: LevelData;
+  private fx!: Effects;
   private player!: Box;
   private dummy: Box | null = null;
   private dummyRect: Rect | null = null;
@@ -62,6 +64,7 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     const level = parseLevel(level1Text);
     this.level = level;
+    this.fx = new Effects(this);
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx);
     // Só o fundo fica aberto: cair num buraco faz o jogador voltar ao início.
     this.physics.world.setBoundsCollision(true, true, true, false);
@@ -129,6 +132,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.fx.update(delta);
+    if (this.fx.frozen) return;
+
     this.playerHealth = tickHealth(this.playerHealth, delta);
     const stunned = this.playerHealth.stunMs > 0;
 
@@ -197,6 +203,7 @@ export class GameScene extends Phaser.Scene {
         this.dummyLastSwing = swing;
         this.dummyHits += 1;
         this.dummyText.setText(`golpes: ${this.dummyHits}`);
+        this.fx.enemyHit(this.dummy.x, this.dummy.y, COLORS.dummy, false);
         const dummy = this.dummy;
         dummy.setFillStyle(COLORS.dash);
         this.time.delayedCall(90, () => dummy.setFillStyle(COLORS.dummy));
@@ -205,7 +212,8 @@ export class GameScene extends Phaser.Scene {
     for (const e of this.enemies) {
       if (e.alive && e.lastSwing !== swing && rectsOverlap(hb, boundsOf(e.box))) {
         e.lastSwing = swing;
-        e.hurt(this.player.x);
+        const result = e.hurt(this.player.x);
+        this.fx.enemyHit(e.box.x, e.box.y, e.color, result === 'killed');
       }
     }
   }
@@ -217,6 +225,7 @@ export class GameScene extends Phaser.Scene {
       const r = takeDamage(this.playerHealth, e.contactDamage, PLAYER_HEALTH.hit);
       if (!r.applied) return;
       this.playerHealth = r.health;
+      this.fx.playerHit(this.player.x, this.player.y, COLORS.player);
       const kb = knockbackVelocity(
         e.box.x,
         this.player.x,

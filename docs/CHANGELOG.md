@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 - pacote 9
+
+- Efeitos de combate: pausa no acerto (física congelada), tremor de tela e partículas.
+- `Enemy.hurt` informa se o inimigo foi derrotado; `EFFECTS.enabled` desliga os efeitos.
+
 ## 0.8.1 - pacote 8.1
 
 - Perseguidor considera a altura do jogador (não persegue quem está em outra plataforma) e para ao chegar embaixo, em vez de vibrar.

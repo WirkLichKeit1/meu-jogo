@@ -87,4 +87,20 @@ Valores em `src/data/combat.ts`; lógica pura em `src/systems/enemy`.
 
 Cada inimigo tem o seu dano de contato (hoje 1 para todos).
 
-Próximo: a definir (efeitos de combate, habilidade desbloqueável, checkpoints).
+## Efeitos de combate (provisórios)
+
+Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `src/systems/effects`.
+
+- **Pausa no acerto (hitstop):** o jogo congela por um instante (física e lógica) ao acertar ou ser
+  acertado. Entradas feitas durante a pausa ficam guardadas, então nenhum toque se perde.
+- **Tremor de tela:** leve ao acertar um inimigo, forte ao levar dano.
+- **Partículas:** pequenos quadrados que se espalham e somem (explosão maior ao derrotar).
+- `EFFECTS.enabled` desliga tudo; vai virar opção do jogador na fase de interface.
+
+| Situação       | Pausa  | Tremor        | Partículas |
+| -------------- | ------ | ------------- | ---------- |
+| acerto         | 60 ms  | 80 ms, leve   | 6          |
+| inimigo morto  | 110 ms | 80 ms, leve   | 12         |
+| jogador ferido | 90 ms  | 160 ms, forte | 8          |
+
+Próximo: a definir (habilidade desbloqueável, checkpoints, salas).
