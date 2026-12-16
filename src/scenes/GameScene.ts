@@ -43,6 +43,7 @@ export class GameScene extends Phaser.Scene {
   private activeCheckpoint: number | null = null;
   private pickups: { kind: 'dash'; box: Box; collected: boolean }[] = [];
   private dashButton: Array<Box | Phaser.GameObjects.Text> = [];
+  private attackButton: Array<Box | Phaser.GameObjects.Text> = [];
   private messageText!: Phaser.GameObjects.Text;
   private fx!: Effects;
   private player!: Box;
@@ -143,7 +144,7 @@ export class GameScene extends Phaser.Scene {
     this.attackKeys = this.addKeys([codes.Z, codes.C]);
     this.createTouchButtons();
     this.createFullscreenButton();
-    for (const part of this.dashButton) part.setVisible(this.abilities.dash);
+    this.layoutActionButtons();
 
     const hud = { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text };
     this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0);
@@ -300,7 +301,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.killTweensOf(p.box);
       p.box.setVisible(false);
       this.abilities = unlockAbility(this.abilities, p.kind);
-      for (const part of this.dashButton) part.setVisible(true);
+      this.layoutActionButtons();
       this.fx.celebrate(p.box.x, p.box.y, COLORS.pickup);
       this.showMessage('Dash desbloqueado!  (botão >> ou tecla X)');
     }
@@ -355,7 +356,19 @@ export class GameScene extends Phaser.Scene {
     this.makeButton(92, y, '>', 'right');
     this.makeButton(GAME_WIDTH - 40, y, '^', 'jump');
     this.dashButton = this.makeButton(GAME_WIDTH - 96, y, '>>', 'dash');
-    this.makeButton(GAME_WIDTH - 68, y - 50, '*', 'attack');
+    this.attackButton = this.makeButton(GAME_WIDTH - 96, y, '*', 'attack');
+  }
+
+  /**
+   * Sem o dash: ataque e pulo lado a lado, na mesma altura.
+   * Com o dash: dash e pulo lado a lado, e o ataque acima dos dois.
+   */
+  private layoutActionButtons(): void {
+    const y = GAME_HEIGHT - 34;
+    const unlocked = this.abilities.dash;
+    for (const part of this.dashButton) part.setVisible(unlocked);
+    const [x, ay] = unlocked ? [GAME_WIDTH - 68, y - 50] : [GAME_WIDTH - 96, y];
+    for (const part of this.attackButton) part.setPosition(x, ay);
   }
 
   private createFullscreenButton(): void {

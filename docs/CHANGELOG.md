@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 - pacote 10.1
+
+- Botões: sem o dash, ataque e pulo na mesma altura; com o dash, o layout anterior (ataque acima).
+- Vitest com `isolate: false` (testes puros): mais rápido e sem o aviso de desempenho.
+
 ## 0.10.0 - pacote 10
 
 - Checkpoints (`K`): retorno depois de morrer ou cair. Item `A` desbloqueia o dash (bloqueado no início).

@@ -113,8 +113,13 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
   retorno. Morrer ou cair num buraco leva ao último checkpoint ativo (ou ao início, se nenhum).
 - **Dash bloqueado no início.** O item `A` (losango amarelo) o desbloqueia: aparece o botão `>>`
   e a mensagem "Dash desbloqueado!". Teclado: X ou Shift. Antes disso, o dash não funciona.
+- **Botões de ação:** sem o dash, ataque e pulo ficam lado a lado, na mesma altura. Ao
+  desbloquear o dash, o ataque sobe e dash e pulo ficam lado a lado. O layout muda de novo
+  quando surgirem mais botões.
 - **Porta de acesso:** o buraco largo (6 tiles) só se atravessa com pulo + dash. O item fica no
   platô, antes dele.
+- O último checkpoint tocado vale, inclusive um anterior, se o jogador voltar (só um fica verde
+  por vez). Decisão em aberto: manter assim, só avançar, ou ativar com um botão de interação.
 - Checkpoint e habilidades ficam só em memória: recarregar a página reinicia tudo. Salvamento
   é da Fase 7.
 - Lógica pura em `src/systems/world/checkpoints.ts` e `src/systems/progress/abilities.ts`.
