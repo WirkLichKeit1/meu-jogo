@@ -56,17 +56,20 @@ export class Effects {
 
   private burst(x: number, y: number, color: number, count: number, distance: number): void {
     if (!EFFECTS.enabled) return;
-    for (const t of burstTargets(count, distance)) {
-      const p = this.scene.add.rectangle(x, y, 3, 3, color);
+    burstTargets(count, distance).forEach((t, i) => {
+      const size = 2 + (i % 3);
+      const p = this.scene.add.rectangle(x, y, size, size, color);
       this.scene.tweens.add({
         targets: p,
         x: x + t.dx,
-        y: y + t.dy,
+        // as partículas caem um pouco enquanto somem
+        y: y + t.dy + 10,
         alpha: 0,
+        scale: 0.3,
         duration: 260,
         ease: 'Quad.easeOut',
         onComplete: () => p.destroy(),
       });
-    }
+    });
   }
 }

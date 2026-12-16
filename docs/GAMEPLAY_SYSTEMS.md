@@ -93,6 +93,10 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
 
 - **Pausa no acerto (hitstop):** o jogo congela por um instante (física e lógica) ao acertar ou ser
   acertado. Entradas feitas durante a pausa ficam guardadas, então nenhum toque se perde.
+- **Entradas:** durante a pausa (60 a 110 ms) pulo, dash e ataque ficam guardados e valem logo
+  depois. Já o atordoamento depois de levar dano (220 ms) é perda de controle de verdade: o que
+  for apertado nesse intervalo é descartado. Decisão do desenvolvedor: não guardar comandos
+  durante o atordoamento.
 - **Tremor de tela:** leve ao acertar um inimigo, forte ao levar dano.
 - **Partículas:** pequenos quadrados que se espalham e somem (explosão maior ao derrotar).
 - `EFFECTS.enabled` desliga tudo; vai virar opção do jogador na fase de interface.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 - pacote 9.1
+
+- Partículas: tamanhos variados, encolhem e caem um pouco (ainda provisórias).
+- Decisão registrada: comandos apertados durante o atordoamento não são guardados.
+
 ## 0.9.0 - pacote 9
 
 - Efeitos de combate: pausa no acerto (física congelada), tremor de tela e partículas.
