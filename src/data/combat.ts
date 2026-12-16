@@ -10,10 +10,36 @@ export const PLAYER_ATTACK_DAMAGE = 1;
 
 export const ENEMY_WALKER = {
   hp: 3,
-  speed: 40,
   contactDamage: 1,
-  patrolRadius: 55,
   stunMs: 200,
   knockbackX: 130,
   respawnMs: 2000,
+  speed: 40,
+  patrolRadius: 55,
+};
+
+export const ENEMY_CHASER = {
+  hp: 3,
+  contactDamage: 1,
+  stunMs: 200,
+  knockbackX: 130,
+  respawnMs: 2000,
+  detectRange: 100,
+  leash: 110,
+  chaseSpeed: 75,
+  returnSpeed: 45,
+  alertMs: 350,
+};
+
+export const ENEMY_FLYER = {
+  hp: 2,
+  contactDamage: 1,
+  stunMs: 200,
+  knockbackX: 130,
+  respawnMs: 2000,
+  rangeX: 60,
+  rangeY: 14,
+  periodXMs: 3500,
+  periodYMs: 1800,
+  followGain: 8,
 };

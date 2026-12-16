@@ -11,7 +11,8 @@ Cada caractere é um tile de 16x16 px. Todas as linhas precisam ter a mesma larg
 | `W`     | inimigo patrulheiro               |
 | `T`     | alvo de treino                    |
 
-Marcadores (`P`, `W`, `T`) ficam sobre o chão: a posição é o centro da base do tile.
+Marcadores ficam sobre o chão: a posição é o centro da base do tile. O voador `F` pode ficar
+no ar e oscila ao redor do ponto marcado.
 
 ## Regras
 

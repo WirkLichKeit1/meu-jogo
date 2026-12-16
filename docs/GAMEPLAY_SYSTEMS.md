@@ -74,4 +74,17 @@ Lógica pura em `src/systems/combat` e `src/systems/enemy`; valores em `src/data
 | vida do inimigo      | 3             |
 | velocidade           | 40 px/s       |
 
-Próximo: a definir (habilidade desbloqueável, checkpoint ou salas).
+## Inimigos provisórios
+
+Todos herdam de `src/entities/Enemy.ts` (vida, knockback, atordoamento, reaparecimento em 2 s).
+Valores em `src/data/combat.ts`; lógica pura em `src/systems/enemy`.
+
+| Inimigo     | Símbolo | Vida | Comportamento                                                                                                        |
+| ----------- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------- |
+| Patrulheiro | `W`     | 3    | anda entre dois limites (raio 55 px) e inverte                                                                       |
+| Perseguidor | `C`     | 3    | avisa (amarelo, 350 ms), persegue a 75 px/s e volta para casa se você fugir; só persegue até 110 px do ponto inicial |
+| Voador      | `F`     | 2    | sem gravidade, oscila ao redor do ponto marcado (60 px de lado, 14 px de altura)                                     |
+
+Cada inimigo tem o seu dano de contato (hoje 1 para todos).
+
+Próximo: a definir (efeitos de combate, habilidade desbloqueável, checkpoints).

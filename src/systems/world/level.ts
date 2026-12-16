@@ -5,6 +5,15 @@ export interface Point {
   y: number;
 }
 
+export type EnemyKind = 'walker' | 'chaser' | 'flyer';
+
+export interface EnemySpawn {
+  kind: EnemyKind;
+  at: Point;
+}
+
+const ENEMY_SYMBOLS: Record<string, EnemyKind> = { W: 'walker', C: 'chaser', F: 'flyer' };
+
 export interface LevelData {
   cols: number;
   rows: number;
@@ -15,13 +24,13 @@ export interface LevelData {
   solid: boolean[][];
   /** Posições são o centro da base do tile marcado. */
   playerStart: Point;
-  walkers: Point[];
+  enemies: EnemySpawn[];
   dummy: Point | null;
 }
 
 /**
  * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
- * `W` inimigo patrulheiro, `T` alvo de treino. Linhas em branco são ignoradas.
+ * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino. Linhas em branco são ignoradas.
  */
 export function parseLevel(text: string, tileSize = 16): LevelData {
   const lines = text
@@ -32,7 +41,7 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
 
   const cols = lines[0].length;
   const solid: boolean[][] = [];
-  const walkers: Point[] = [];
+  const enemies: EnemySpawn[] = [];
   const starts: Point[] = [];
   let dummy: Point | null = null;
 
@@ -52,14 +61,16 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
         case 'P':
           starts.push(point);
           break;
-        case 'W':
-          walkers.push(point);
-          break;
         case 'T':
           dummy = point;
           break;
-        default:
-          throw new Error(`Linha ${r + 1}, coluna ${c + 1}: símbolo desconhecido "${ch}"`);
+        default: {
+          const kind = ENEMY_SYMBOLS[ch];
+          if (!kind) {
+            throw new Error(`Linha ${r + 1}, coluna ${c + 1}: símbolo desconhecido "${ch}"`);
+          }
+          enemies.push({ kind, at: point });
+        }
       }
       row.push(false);
     });
@@ -78,7 +89,7 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
     heightPx: lines.length * tileSize,
     solid,
     playerStart: starts[0],
-    walkers,
+    enemies,
     dummy,
   };
 }

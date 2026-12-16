@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 - pacote 8
+
+- Inimigos perseguidor (`C`) e voador (`F`), com lógica pura e testes.
+- Base `Enemy` compartilhada; `Walker` passou a herdar dela.
+- Mapa: símbolos `C` e `F`; a fase 1 ganhou 1 perseguidor e 2 voadores.
+- Correção: dano de contato agora é de cada inimigo (antes usava a constante do dano do golpe).
+
 ## 0.7.0 - pacote 7
 
 - Fases em texto (`level1.txt`), parser com validação e fusão de tiles em retângulos de colisão.

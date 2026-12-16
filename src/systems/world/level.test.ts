@@ -9,8 +9,13 @@ describe('parseLevel', () => {
     expect(lv.rows).toBe(3);
     expect(lv.solid[2]).toEqual([true, true, true, true]);
     expect(lv.playerStart).toEqual({ x: 24, y: 32 });
-    expect(lv.walkers).toEqual([{ x: 56, y: 32 }]);
+    expect(lv.enemies).toEqual([{ kind: 'walker', at: { x: 56, y: 32 } }]);
     expect(lv.dummy).toBeNull();
+  });
+
+  it('lê perseguidor e voador', () => {
+    const lv = parseLevel('PCF\n###');
+    expect(lv.enemies.map((e) => e.kind)).toEqual(['chaser', 'flyer']);
   });
 
   it('lê o alvo de treino', () => {
@@ -52,7 +57,8 @@ describe('level1.txt', () => {
   const lv = parseLevel(level1);
   it('é válido e tem chão, inimigos e alvo', () => {
     expect(lv.rows).toBe(17);
-    expect(lv.walkers.length).toBeGreaterThanOrEqual(2);
+    const kinds = new Set(lv.enemies.map((e) => e.kind));
+    expect(kinds).toEqual(new Set(['walker', 'chaser', 'flyer']));
     expect(lv.dummy).not.toBeNull();
     expect(lv.solid[lv.rows - 1].some(Boolean)).toBe(true);
   });

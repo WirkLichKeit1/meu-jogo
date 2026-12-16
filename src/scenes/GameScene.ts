@@ -2,15 +2,23 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
-import { PLAYER_ATTACK_DAMAGE, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
+import { PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
+import { Chaser } from '../entities/Chaser';
+import type { Enemy } from '../entities/Enemy';
+import { Flyer } from '../entities/Flyer';
 import { Walker } from '../entities/Walker';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
 import { knockbackVelocity } from '../systems/combat/knockback';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
-import { mergeSolidRuns, parseLevel, type LevelData } from '../systems/world/level';
+import {
+  mergeSolidRuns,
+  parseLevel,
+  type EnemySpawn,
+  type LevelData,
+} from '../systems/world/level';
 import { boundsOf } from '../utils/bounds';
 import { rectsOverlap, type Rect } from '../utils/geometry';
 
@@ -29,7 +37,7 @@ export class GameScene extends Phaser.Scene {
   private player!: Box;
   private dummy: Box | null = null;
   private dummyRect: Rect | null = null;
-  private walkers: Walker[] = [];
+  private enemies: Enemy[] = [];
   private hitboxView!: Box;
   private dummyText!: Phaser.GameObjects.Text;
   private lifeText!: Phaser.GameObjects.Text;
@@ -87,7 +95,7 @@ export class GameScene extends Phaser.Scene {
       );
     }
 
-    this.walkers = level.walkers.map((p) => new Walker(this, { x: p.x, y: p.y - 9 }));
+    this.enemies = level.enemies.map((spawn) => this.spawnEnemy(spawn));
     this.player = this.add.rectangle(
       level.playerStart.x,
       level.playerStart.y - PLAYER_SIZE.height / 2,
@@ -100,7 +108,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.existing(this.player);
     this.body2().setCollideWorldBounds(true);
     this.physics.add.collider(this.player, solids);
-    for (const w of this.walkers) this.physics.add.collider(w.box, solids);
+    for (const e of this.enemies) this.physics.add.collider(e.box, solids);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, level.widthPx, level.heightPx);
@@ -156,7 +164,7 @@ export class GameScene extends Phaser.Scene {
 
     this.attack = stepAttack(this.attack, attackPressed && !stunned, delta, PLAYER_ATTACK);
     this.updateAttack();
-    for (const w of this.walkers) w.update(delta);
+    for (const e of this.enemies) e.update(delta);
     this.checkContactDamage();
     if (this.player.y > this.level.heightPx + FALL_MARGIN) this.respawnPlayer();
 
@@ -194,23 +202,23 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(90, () => dummy.setFillStyle(COLORS.dummy));
       }
     }
-    for (const w of this.walkers) {
-      if (w.alive && w.lastSwing !== swing && rectsOverlap(hb, boundsOf(w.box))) {
-        w.lastSwing = swing;
-        w.hurt(this.player.x);
+    for (const e of this.enemies) {
+      if (e.alive && e.lastSwing !== swing && rectsOverlap(hb, boundsOf(e.box))) {
+        e.lastSwing = swing;
+        e.hurt(this.player.x);
       }
     }
   }
 
   private checkContactDamage(): void {
     const playerBounds = boundsOf(this.player);
-    for (const w of this.walkers) {
-      if (!w.alive || !rectsOverlap(playerBounds, boundsOf(w.box))) continue;
-      const r = takeDamage(this.playerHealth, PLAYER_ATTACK_DAMAGE, PLAYER_HEALTH.hit);
+    for (const e of this.enemies) {
+      if (!e.alive || !rectsOverlap(playerBounds, boundsOf(e.box))) continue;
+      const r = takeDamage(this.playerHealth, e.contactDamage, PLAYER_HEALTH.hit);
       if (!r.applied) return;
       this.playerHealth = r.health;
       const kb = knockbackVelocity(
-        w.box.x,
+        e.box.x,
         this.player.x,
         PLAYER_KNOCKBACK.speedX,
         PLAYER_KNOCKBACK.speedY,
@@ -219,6 +227,17 @@ export class GameScene extends Phaser.Scene {
       this.motion = { ...this.motion, dashMs: 0, jumping: false };
       if (isDead(this.playerHealth)) this.respawnPlayer(true);
       return;
+    }
+  }
+
+  private spawnEnemy(spawn: EnemySpawn): Enemy {
+    switch (spawn.kind) {
+      case 'walker':
+        return new Walker(this, spawn.at);
+      case 'chaser':
+        return new Chaser(this, spawn.at, () => this.player.x);
+      case 'flyer':
+        return new Flyer(this, spawn.at);
     }
   }
 

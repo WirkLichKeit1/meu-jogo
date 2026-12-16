@@ -17,7 +17,8 @@ Duas classificações separadas, para não confundir "compila" com "é bom de jo
 | 5      | `npm run check` ok; 35 testes         | `check` e Actions ok; acerto no alvo, alcance, velocidade e botão `*` ok; atacar no ar, no dash e andando ok; 60-61 FPS; ressalva: espaço para mais botões (decisão em aberto)                           |
 | 5.1    | `npm run check` ok                    | `check` e Actions ok; alvo acessível e contador legível                                                                                                                                                  |
 | 6      | `npm run check` ok; 44 testes         | `check` e Actions ok; dano, knockback, invulnerabilidade (testada com dash, pois o knockback afasta demais), 3 golpes para derrotar, respawn em 2 s, morte e volta ao início, dificuldade e 60-61 FPS ok |
-| 7      | `npm run check` ok; 53 testes         | **pendente**: câmera, botões com a câmera em movimento, buracos, plataformas, 3 inimigos, FPS                                                                                                            |
+| 7      | `npm run check` ok; 53 testes         | `check` e Actions ok; botões com câmera em movimento, câmera, buracos (ida e volta), plataformas, patrulha, queda e 60-61 FPS ok                                                                         |
+| 8      | `npm run check` ok; 64 testes         | **pendente**: aviso e perseguição do perseguidor, voadores, dificuldade da fase, FPS com 6 inimigos                                                                                                      |
 
 ## Prova de que o `check` realmente falha (pacote 2, ambiente do Claude)
 
