@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
-import { PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
+import { PLAYER_DEATH, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
 import { Effects } from '../effects/Effects';
@@ -16,6 +16,7 @@ import { knockbackVelocity } from '../systems/combat/knockback';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
 import { initialAbilities, unlockAbility } from '../systems/progress/abilities';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
+import { deathReset, type BossFightState } from '../systems/world/bossFight';
 import { touchedCheckpoint } from '../systems/world/checkpoints';
 import {
   mergeSolidRuns,
@@ -55,7 +56,8 @@ export class GameScene extends Phaser.Scene {
   private dummyRect: Rect | null = null;
   private enemies: Enemy[] = [];
   private boss: Boss | null = null;
-  private bossFight: 'waiting' | 'active' | 'defeated' = 'waiting';
+  private bossFight: BossFightState = 'waiting';
+  private dying = false;
   private gateWall: {
     box: Box;
     door: Box;
@@ -191,6 +193,11 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.fx.update(delta);
+    if (this.dying) {
+      // a pausa do acerto pode ter religado a física; durante a morte ela fica parada
+      this.physics.world.pause();
+      return;
+    }
     if (this.fx.frozen) return;
 
     this.playerHealth = tickHealth(this.playerHealth, delta);
@@ -306,7 +313,7 @@ export class GameScene extends Phaser.Scene {
       );
       this.body2().setVelocity(kb.vx, kb.vy);
       this.motion = { ...this.motion, dashMs: 0, jumping: false };
-      if (isDead(this.playerHealth)) this.respawnPlayer(true);
+      if (isDead(this.playerHealth)) this.beginDeath();
       return;
     }
   }
@@ -417,18 +424,29 @@ export class GameScene extends Phaser.Scene {
     if (!lever || lever.activated) return;
     lever.activated = true;
     lever.handle.setAngle(35).setFillStyle(COLORS.checkpoint);
-    lever.hint.destroy();
+    lever.hint.setVisible(false);
     this.openDoor();
     this.fx.celebrate(lever.rect.x + 8, lever.rect.y + 6, COLORS.door);
     this.showMessage('Porta aberta');
   }
 
-  /** O jogador morreu durante a luta: a porta abre e o chefe volta ao início, com vida cheia. */
+  /** O jogador morreu durante a luta: volta tudo ao estado de antes dela. */
   private abortBossFight(): void {
+    const plan = deathReset(this.bossFight, this.lever !== null);
     this.bossFight = 'waiting';
     this.endBossFightView();
-    this.openDoor();
-    this.boss?.reset();
+    if (plan.resetBoss) this.boss?.reset();
+    if (plan.resetLever) this.resetLever();
+    if (plan.door === 'closed') this.closeDoor(false);
+    else if (plan.door === 'open') this.openDoor();
+  }
+
+  private resetLever(): void {
+    const lever = this.lever;
+    if (!lever) return;
+    lever.activated = false;
+    lever.handle.setAngle(-35).setFillStyle(COLORS.door);
+    lever.hint.setVisible(true);
   }
 
   private onBossDefeated(): void {
@@ -504,6 +522,30 @@ export class GameScene extends Phaser.Scene {
     this.attack = initialAttackState();
     const at = this.respawnPoint();
     this.body2().reset(at.x, at.y - PLAYER_SIZE.height / 2);
+    // A câmera pula para o jogador em vez de deslizar desde onde ele estava.
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.centerOn(at.x, at.y);
+    cam.startFollow(this.player, true, 0.12, 0.12);
+    cam.setDeadzone(28, 16);
+  }
+
+  /** Sem vida: a tela escurece, o jogo congela e tudo reinicia no escuro. */
+  private beginDeath(): void {
+    if (this.dying) return;
+    this.dying = true;
+    this.cameras.main.fadeOut(PLAYER_DEATH.fadeOutMs, 0, 0, 0);
+    this.time.delayedCall(PLAYER_DEATH.fadeOutMs + PLAYER_DEATH.blackMs, () => this.finishDeath());
+  }
+
+  private finishDeath(): void {
+    this.respawnPlayer(true);
+    this.jumpQueued = false;
+    this.dashQueued = false;
+    this.attackQueued = false;
+    this.dying = false;
+    this.physics.world.resume();
+    this.cameras.main.fadeIn(PLAYER_DEATH.fadeInMs, 0, 0, 0);
   }
 
   private body2(): Phaser.Physics.Arcade.Body {

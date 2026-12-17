@@ -124,6 +124,18 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
   é da Fase 7.
 - Lógica pura em `src/systems/world/checkpoints.ts` e `src/systems/progress/abilities.ts`.
 
+## Morte e reinício
+
+- Sem vida, o jogo congela e a tela **escurece** (0,5 s), fica preta por 1,2 s e volta (0,5 s),
+  com o jogador no último checkpoint e a vida cheia. Valores em `PLAYER_DEATH`.
+- Cair num buraco continua **instantâneo** (sem tela preta) e não tira vida.
+- Se a morte acontecer **durante a luta contra o chefe**, o reinício é completo: o chefe volta
+  com vida cheia, a porta volta a ficar **fechada** e a alavanca **desativada** (é preciso
+  golpeá-la de novo). Sem alavanca no mapa, a porta abre. Fora da luta, ou com o chefe já
+  derrotado, a porta e a alavanca não mudam (regra em `src/systems/world/bossFight.ts`).
+- A câmera pula direto para o ponto de retorno em vez de deslizar.
+- Continuam valendo: dash desbloqueado, checkpoint ativo e inimigos comuns (que reaparecem sozinhos).
+
 ## Chefe (provisório)
 
 Lógica pura em `src/systems/enemy/boss.ts`; entidade em `src/entities/Boss.ts`; valores em
@@ -137,14 +149,13 @@ ao mesmo tempo.
   fundo mais escuro e avermelhado, visível antes de entrar. A porta (marrom) começa **fechada**.
   Para abri-la, **golpeie a alavanca** (a poucos tiles da porta, texto "golpeie"): não é preciso
   um botão novo. Ao cruzar a entrada, a porta **desce** atrás do jogador, a câmera trava na arena
-  e aparece a barra "CHEFE". A porta sobe ao vencer ou ao morrer, e a alavanca continua ativada.
+  e aparece a barra "CHEFE". A porta sobe ao vencer ou ao morrer, e a alavanca continua ativada, exceto se o jogador morrer na luta.
 - **Ciclo:** espera, **avisa** (fica amarelo, 0,7 s) virado para o jogador, **investe** na
   direção travada no aviso e fica **cansado** (cor opaca, 1,2 s). O cansaço é a hora de atacar.
 - **Só a investida machuca.** Encostar nele parado, avisando ou cansado não tira vida.
 - **Fase 2** (a partir de 50% da vida): avisa mais rápido (0,48 s) e investe mais rápido.
 - 8 de vida (8 golpes), sem knockback e sem atordoamento. Dano da investida: 1 (você tem 5).
-- Se o jogador morrer: a porta sobe, o chefe volta ao início com vida cheia e o jogador volta
-  ao último checkpoint (o do fim do buraco largo).
+- Se o jogador morrer na luta: ver "Morte e reinício" abaixo.
 - Derrotado: a porta sobe, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
 - Ainda sem recompensa: a fase de teste termina aqui (tela de conclusão é da Fase 7).
 

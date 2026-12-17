@@ -60,3 +60,6 @@ export const BOSS = {
   phase1: { idleMs: 600, telegraphMs: 700, chargeMs: 600, chargeSpeed: 150, charges: 1 },
   phase2: { idleMs: 450, telegraphMs: 480, chargeMs: 600, chargeSpeed: 200, charges: 1 },
 };
+
+/** Morte do jogador: a tela escurece, tudo reinicia no escuro e a tela volta (ms). */
+export const PLAYER_DEATH = { fadeOutMs: 500, blackMs: 1200, fadeInMs: 500 };

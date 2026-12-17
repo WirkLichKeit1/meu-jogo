@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 - pacote 13
+
+- Morte com tela preta (fade) e reinício: ao morrer na luta com o chefe, a porta volta a ficar
+  fechada e a alavanca desativada. Regra pura em `bossFight.ts`, com testes.
+- A câmera pula para o ponto de retorno ao reaparecer (também ao cair num buraco).
+
 ## 0.12.0 - pacote 12
 
 - Alavanca (`L`) que abre a porta da arena com um golpe; a porta começa fechada. O terceiro
