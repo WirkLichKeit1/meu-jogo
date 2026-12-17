@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.1 - pacote 11.1
+
+- Chefe rebalanceado: 8 de vida, dano 1, só machuca durante a investida (mais lenta e com aviso
+  de 0,8 s), 1,4 s cansado depois dela; menor (24x30); fase 2 sem investida dupla.
+- Sala do chefe: batente no mapa, fundo próprio visível antes de entrar e porta que desce e sobe.
+- HUD (texto, botões, barra do chefe) desenhado sempre acima do mundo: as paredes não o cobrem mais.
+
 ## 0.11.0 - pacote 11
 
 - Chefe provisório (lógica pura + testes): espera, aviso, investida e descanso; fase 2 aos 50% da vida.

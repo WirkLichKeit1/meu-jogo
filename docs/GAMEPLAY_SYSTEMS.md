@@ -129,24 +129,29 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
 Lógica pura em `src/systems/enemy/boss.ts`; entidade em `src/entities/Boss.ts`; valores em
 `BOSS` (`src/data/combat.ts`). Boa parte do design do chefe ainda é decisão em aberto.
 
-- **Arena:** depois da torre, 30 colunas (uma tela). Ao passar pela entrada, a porta se fecha
-  atrás do jogador, a câmera trava na arena e aparece a barra de vida "CHEFE".
-- **Ciclo:** espera, **avisa** (fica amarelo) virado para o jogador, **investe** na direção
-  travada no aviso e descansa (700 ms). A direção não acompanha o jogador durante o aviso,
-  então dá para desviar.
-- **Fase 2** (a partir de 50% da vida): avisa mais rápido, investe mais rápido e **duas vezes
-  seguidas**.
-- 12 de vida (12 golpes), sem knockback e sem atordoamento. Dano de contato: 2.
-- Se o jogador morrer: a porta abre, o chefe volta ao início com vida cheia e o jogador volta
-  ao último checkpoint (há um logo antes da arena).
-- Derrotado: a porta abre, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
+Desenhado para ser jogável no toque do celular, com os botões e a sala que temos hoje: a luta é
+**desviar de uma investida lenta e punir o chefe cansado**, sem exigir pular, dar dash e atacar
+ao mesmo tempo.
+
+- **Sala:** depois da torre há um batente (2 colunas, vão de 5 tiles) e a arena, de fundo mais
+  escuro e avermelhado, visível antes de entrar. Ao cruzar a entrada, a **porta desce** no vão
+  atrás do jogador, a câmera trava na arena e aparece a barra "CHEFE". A porta sobe ao vencer ou
+  ao morrer.
+- **Ciclo:** espera, **avisa** (fica amarelo, 0,8 s) virado para o jogador, **investe** na
+  direção travada no aviso e fica **cansado** (cor opaca, 1,4 s). O cansaço é a hora de atacar.
+- **Só a investida machuca.** Encostar nele parado, avisando ou cansado não tira vida.
+- **Fase 2** (a partir de 50% da vida): avisa mais rápido (0,55 s) e investe mais rápido.
+- 8 de vida (8 golpes), sem knockback e sem atordoamento. Dano da investida: 1 (você tem 5).
+- Se o jogador morrer: a porta sobe, o chefe volta ao início com vida cheia e o jogador volta
+  ao último checkpoint (há um logo antes da sala).
+- Derrotado: a porta sobe, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
 - Ainda sem recompensa: a fase de teste termina aqui (tela de conclusão é da Fase 7).
 
-| Parâmetro  | Fase 1              | Fase 2              |
-| ---------- | ------------------- | ------------------- |
-| espera     | 700 ms              | 350 ms              |
-| aviso      | 500 ms              | 330 ms              |
-| investida  | 190 px/s por 650 ms | 250 px/s por 650 ms |
-| investidas | 1                   | 2                   |
+| Parâmetro | Fase 1              | Fase 2              |
+| --------- | ------------------- | ------------------- |
+| espera    | 700 ms              | 500 ms              |
+| aviso     | 800 ms              | 550 ms              |
+| investida | 130 px/s por 600 ms | 170 px/s por 600 ms |
+| cansaço   | 1400 ms             | 1400 ms             |
 
 Próximo: interface mínima e sons (ver `VERTICAL_SLICE.md`).

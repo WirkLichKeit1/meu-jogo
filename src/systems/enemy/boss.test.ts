@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bossPhase, initialBossState, stepBoss, type BossConfig, type BossState } from './boss';
+import {
+  bossPhase,
+  initialBossState,
+  isDangerous,
+  stepBoss,
+  type BossConfig,
+  type BossState,
+} from './boss';
 
 const cfg: BossConfig = {
   recoverMs: 400,
@@ -58,5 +65,13 @@ describe('chefe', () => {
     expect(r.state.mode).toBe('charge');
     r = run({ ...r.state, timeMs: 1 }, 500, 700, 0.4, 16); // acabaram as investidas
     expect(r.state.mode).toBe('recover');
+  });
+
+  it('só é perigoso durante a investida', () => {
+    const base = initialBossState(cfg);
+    expect(isDangerous({ ...base, mode: 'idle' })).toBe(false);
+    expect(isDangerous({ ...base, mode: 'telegraph' })).toBe(false);
+    expect(isDangerous({ ...base, mode: 'charge' })).toBe(true);
+    expect(isDangerous({ ...base, mode: 'recover' })).toBe(false);
   });
 });

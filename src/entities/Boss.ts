@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { COLORS } from '../core/Config';
 import { BOSS } from '../data/combat';
-import { initialBossState, stepBoss } from '../systems/enemy/boss';
+import { initialBossState, isDangerous, stepBoss } from '../systems/enemy/boss';
 import type { Point } from '../systems/world/level';
 import { Enemy } from './Enemy';
 
@@ -14,12 +14,16 @@ export class Boss extends Enemy {
   constructor(scene: Phaser.Scene, base: Point, getTargetX: () => number) {
     super(scene, base, {
       ...BOSS,
-      width: 28,
-      height: 36,
+      width: 24,
+      height: 30,
       color: COLORS.boss,
       gravity: true,
     });
     this.getTargetX = getTargetX;
+  }
+
+  override get contactDamage(): number {
+    return isDangerous(this.state) ? BOSS.contactDamage : 0;
   }
 
   engage(): void {
@@ -38,6 +42,14 @@ export class Boss extends Enemy {
     const r = stepBoss(this.state, this.box.x, this.getTargetX(), this.hpFraction, deltaMs, BOSS);
     this.state = r.state;
     this.body.setVelocityX(r.vx);
-    this.box.setFillStyle(r.state.mode === 'telegraph' ? COLORS.alert : this.stats.color);
+    const mode = r.state.mode;
+    // amarelo: vai investir; opaco: cansado, é a hora de atacar
+    this.box.setFillStyle(
+      mode === 'telegraph'
+        ? COLORS.alert
+        : mode === 'recover'
+          ? COLORS.bossTired
+          : this.stats.color,
+    );
   }
 }

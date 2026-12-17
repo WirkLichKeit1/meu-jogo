@@ -31,6 +31,9 @@ export const initialBossState = (cfg: BossConfig): BossState => ({
   chargesLeft: 0,
 });
 
+/** Só a investida machuca o jogador. */
+export const isDangerous = (state: BossState): boolean => state.mode === 'charge';
+
 export const bossPhase = (hpFraction: number, cfg: BossConfig): 1 | 2 =>
   hpFraction <= cfg.phase2Threshold ? 2 : 1;
 

@@ -31,6 +31,9 @@ type ButtonKey = 'left' | 'right' | 'jump' | 'dash' | 'attack';
 type Hold = { left: boolean; right: boolean; jump: boolean };
 type Box = Phaser.GameObjects.Rectangle;
 
+/** Profundidade do HUD: acima de tudo no mundo (paredes, partículas, inimigos). */
+const HUD_DEPTH = 1000;
+const DOOR_HEIGHT = 80;
 const PLAYER_SIZE = { width: 14, height: 22 };
 const DUMMY_SIZE = { width: 16, height: 32 };
 /** Altura abaixo do mapa a partir da qual o jogador conta como caído. */
@@ -53,7 +56,11 @@ export class GameScene extends Phaser.Scene {
   private enemies: Enemy[] = [];
   private boss: Boss | null = null;
   private bossFight: 'waiting' | 'active' | 'defeated' = 'waiting';
-  private gateWall: { box: Box; colliders: Phaser.Physics.Arcade.Collider[] } | null = null;
+  private gateWall: {
+    box: Box;
+    door: Box;
+    colliders: Phaser.Physics.Arcade.Collider[];
+  } | null = null;
   private bossBar: Array<Box | Phaser.GameObjects.Text> = [];
   private bossBarFill!: Box;
   private hitboxView!: Box;
@@ -114,6 +121,12 @@ export class GameScene extends Phaser.Scene {
       );
     }
 
+    if (level.gate && level.boss) {
+      const left = level.gate.x - 24;
+      this.add
+        .rectangle(left + (level.widthPx - left) / 2, 120, level.widthPx - left, 240, COLORS.arena)
+        .setDepth(-10);
+    }
     this.enemies = level.enemies.map((spawn) => this.spawnEnemy(spawn));
     if (level.boss) {
       this.boss = new Boss(this, level.boss, () => this.player.x);
@@ -157,14 +170,15 @@ export class GameScene extends Phaser.Scene {
     this.layoutActionButtons();
 
     const hud = { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text };
-    this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0);
-    this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0);
-    this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0);
+    this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
     this.createBossBar();
     this.messageText = this.add
       .text(GAME_WIDTH / 2, 44, '', { ...hud, fontSize: '12px' })
       .setOrigin(0.5)
       .setScrollFactor(0)
+      .setDepth(HUD_DEPTH)
       .setAlpha(0);
   }
 
@@ -267,7 +281,8 @@ export class GameScene extends Phaser.Scene {
   private checkContactDamage(): void {
     const playerBounds = boundsOf(this.player);
     for (const e of this.enemies) {
-      if (!e.alive || !rectsOverlap(playerBounds, boundsOf(e.box))) continue;
+      if (!e.alive || e.contactDamage <= 0) continue;
+      if (!rectsOverlap(playerBounds, boundsOf(e.box))) continue;
       const r = takeDamage(this.playerHealth, e.contactDamage, PLAYER_HEALTH.hit);
       if (!r.applied) return;
       this.playerHealth = r.health;
@@ -298,7 +313,7 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.bossBar = [bg, this.bossBarFill, label];
-    for (const part of this.bossBar) part.setScrollFactor(0).setVisible(false);
+    for (const part of this.bossBar) part.setScrollFactor(0).setDepth(HUD_DEPTH).setVisible(false);
   }
 
   private updateBossFight(): void {
@@ -314,12 +329,18 @@ export class GameScene extends Phaser.Scene {
   private startBossFight(gate: Point): void {
     this.bossFight = 'active';
     const x = gate.x - 16;
-    const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground);
+    const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground).setVisible(false);
+    // A porta desce do alto do vão; a parede invisível é quem bloqueia.
+    const door = this.add
+      .rectangle(x, gate.y - DOOR_HEIGHT, 16, DOOR_HEIGHT, COLORS.door)
+      .setOrigin(0.5, 0)
+      .setScale(1, 0);
+    this.tweens.add({ targets: door, scaleY: 1, duration: 220, ease: 'Quad.easeIn' });
     this.physics.add.existing(wall, true);
     const colliders = [this.physics.add.collider(this.player, wall)];
     // O chefe também não pode atravessar a porta numa investida.
     if (this.boss) colliders.push(this.physics.add.collider(this.boss.box, wall));
-    this.gateWall = { box: wall, colliders };
+    this.gateWall = { box: wall, door, colliders };
     const arenaLeft = x - 8;
     this.cameras.main.setBounds(arenaLeft, 0, this.level.widthPx - arenaLeft, this.level.heightPx);
     for (const part of this.bossBar) part.setVisible(true);
@@ -329,7 +350,17 @@ export class GameScene extends Phaser.Scene {
 
   private openGate(): void {
     this.gateWall?.colliders.forEach((c) => c.destroy());
-    this.gateWall?.box.destroy();
+    const gateWall = this.gateWall;
+    gateWall?.box.destroy();
+    if (gateWall) {
+      this.tweens.add({
+        targets: gateWall.door,
+        scaleY: 0,
+        duration: 300,
+        ease: 'Quad.easeOut',
+        onComplete: () => gateWall.door.destroy(),
+      });
+    }
     this.gateWall = null;
     this.cameras.main.setBounds(0, 0, this.level.widthPx, this.level.heightPx);
     for (const part of this.bossBar) part.setVisible(false);
@@ -457,11 +488,13 @@ export class GameScene extends Phaser.Scene {
     const btn = this.add
       .rectangle(x, y, 28, 28, COLORS.button, 0.18)
       .setScrollFactor(0)
+      .setDepth(HUD_DEPTH)
       .setInteractive();
     this.add
       .text(x, y, '[ ]', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
       .setOrigin(0.5)
-      .setScrollFactor(0);
+      .setScrollFactor(0)
+      .setDepth(HUD_DEPTH);
     btn.on('pointerup', () => toggleFullscreen(this.scale));
   }
 
@@ -474,11 +507,13 @@ export class GameScene extends Phaser.Scene {
     const btn = this.add
       .rectangle(x, y, 44, 44, COLORS.button, 0.18)
       .setScrollFactor(0)
+      .setDepth(HUD_DEPTH)
       .setInteractive();
     const text = this.add
       .text(x, y, label, { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
       .setOrigin(0.5)
-      .setScrollFactor(0);
+      .setScrollFactor(0)
+      .setDepth(HUD_DEPTH);
     const set = (pressed: boolean) => () => {
       if (key === 'dash') {
         if (pressed) this.dashQueued = true;

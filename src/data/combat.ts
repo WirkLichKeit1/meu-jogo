@@ -47,14 +47,16 @@ export const ENEMY_FLYER = {
 };
 
 export const BOSS = {
-  hp: 12,
-  contactDamage: 2,
+  hp: 8,
+  /** Dano só durante a investida; encostar nele fora dela não machuca. */
+  contactDamage: 1,
   stunMs: 0,
   knockbackX: 0,
   /** Chefe não reaparece sozinho. */
   respawnMs: null,
-  recoverMs: 700,
+  /** Depois de cada investida ele fica cansado: é a hora de atacar. */
+  recoverMs: 1400,
   phase2Threshold: 0.5,
-  phase1: { idleMs: 700, telegraphMs: 500, chargeMs: 650, chargeSpeed: 190, charges: 1 },
-  phase2: { idleMs: 350, telegraphMs: 330, chargeMs: 650, chargeSpeed: 250, charges: 2 },
+  phase1: { idleMs: 700, telegraphMs: 800, chargeMs: 600, chargeSpeed: 130, charges: 1 },
+  phase2: { idleMs: 500, telegraphMs: 550, chargeMs: 600, chargeSpeed: 170, charges: 1 },
 };

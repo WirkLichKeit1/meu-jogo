@@ -20,7 +20,6 @@ export interface EnemyStats {
 /** Base dos inimigos provisórios: vida, dano, knockback, atordoamento e reaparecimento. */
 export abstract class Enemy {
   readonly box: Phaser.GameObjects.Rectangle;
-  readonly contactDamage: number;
   readonly color: number;
   alive = true;
   lastSwing = 0;
@@ -34,7 +33,6 @@ export abstract class Enemy {
   constructor(scene: Phaser.Scene, base: Point, stats: EnemyStats) {
     this.scene = scene;
     this.stats = stats;
-    this.contactDamage = stats.contactDamage;
     this.color = stats.color;
     this.health = createHealth(stats.hp);
     this.start = { x: base.x, y: base.y - stats.height / 2 };
@@ -48,6 +46,11 @@ export abstract class Enemy {
     scene.physics.add.existing(this.box);
     this.body.setCollideWorldBounds(true);
     this.body.setAllowGravity(stats.gravity);
+  }
+
+  /** Dano ao encostar no jogador; subclasses podem zerar em certos momentos. */
+  get contactDamage(): number {
+    return this.stats.contactDamage;
   }
 
   protected get body(): Phaser.Physics.Arcade.Body {
