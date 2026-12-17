@@ -32,12 +32,15 @@ export interface LevelData {
   enemies: EnemySpawn[];
   checkpoints: Point[];
   pickups: PickupSpawn[];
+  /** Início da luta contra o chefe: o jogador passa por esta posição. */
+  gate: Point | null;
+  boss: Point | null;
   dummy: Point | null;
 }
 
 /**
  * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
- * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash. Linhas em branco são ignoradas.
+ * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash, `G` entrada da arena do chefe, `B` chefe. Linhas em branco são ignoradas.
  */
 export function parseLevel(text: string, tileSize = 16): LevelData {
   const lines = text
@@ -51,6 +54,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
   const enemies: EnemySpawn[] = [];
   const checkpoints: Point[] = [];
   const pickups: PickupSpawn[] = [];
+  let gate: Point | null = null;
+  let boss: Point | null = null;
   const starts: Point[] = [];
   let dummy: Point | null = null;
 
@@ -76,6 +81,12 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
         case 'K':
           checkpoints.push(point);
           break;
+        case 'G':
+          gate = point;
+          break;
+        case 'B':
+          boss = point;
+          break;
         case 'A':
           pickups.push({ kind: 'dash', at: point });
           break;
@@ -96,6 +107,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
     throw new Error(`O mapa precisa de exatamente um "P" (encontrado: ${starts.length})`);
   }
 
+  if (boss && !gate) throw new Error('O mapa tem chefe (B) mas não tem a entrada da arena (G)');
+
   return {
     cols,
     rows: lines.length,
@@ -107,6 +120,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
     enemies,
     checkpoints,
     pickups,
+    gate,
+    boss,
     dummy,
   };
 }

@@ -13,6 +13,6 @@ habilidade, morrer, voltar ao checkpoint e continuar.
 | Sistema de combate           | feito    | golpe provisório, dano, knockback, efeitos        |
 | Um chefe                     | pendente |                                                   |
 | Um checkpoint                | parcial  | pacote 10; só em memória (salvamento é da Fase 7) |
-| Uma habilidade desbloqueável | parcial  | dash (pacote 10); falta o chefe como recompensa   |
+| Uma habilidade desbloqueável | parcial  | dash (pacote 10); o chefe ainda não dá recompensa |
 | Interface                    | pendente | só um HUD de teste                                |
 | Efeitos sonoros              | pendente |                                                   |

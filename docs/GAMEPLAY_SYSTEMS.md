@@ -124,4 +124,29 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
   é da Fase 7.
 - Lógica pura em `src/systems/world/checkpoints.ts` e `src/systems/progress/abilities.ts`.
 
-Próximo: chefe, interface mínima e sons (ver `VERTICAL_SLICE.md`).
+## Chefe (provisório)
+
+Lógica pura em `src/systems/enemy/boss.ts`; entidade em `src/entities/Boss.ts`; valores em
+`BOSS` (`src/data/combat.ts`). Boa parte do design do chefe ainda é decisão em aberto.
+
+- **Arena:** depois da torre, 30 colunas (uma tela). Ao passar pela entrada, a porta se fecha
+  atrás do jogador, a câmera trava na arena e aparece a barra de vida "CHEFE".
+- **Ciclo:** espera, **avisa** (fica amarelo) virado para o jogador, **investe** na direção
+  travada no aviso e descansa (700 ms). A direção não acompanha o jogador durante o aviso,
+  então dá para desviar.
+- **Fase 2** (a partir de 50% da vida): avisa mais rápido, investe mais rápido e **duas vezes
+  seguidas**.
+- 12 de vida (12 golpes), sem knockback e sem atordoamento. Dano de contato: 2.
+- Se o jogador morrer: a porta abre, o chefe volta ao início com vida cheia e o jogador volta
+  ao último checkpoint (há um logo antes da arena).
+- Derrotado: a porta abre, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
+- Ainda sem recompensa: a fase de teste termina aqui (tela de conclusão é da Fase 7).
+
+| Parâmetro  | Fase 1              | Fase 2              |
+| ---------- | ------------------- | ------------------- |
+| espera     | 700 ms              | 350 ms              |
+| aviso      | 500 ms              | 330 ms              |
+| investida  | 190 px/s por 650 ms | 250 px/s por 650 ms |
+| investidas | 1                   | 2                   |
+
+Próximo: interface mínima e sons (ver `VERTICAL_SLICE.md`).

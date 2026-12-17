@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 - pacote 11
+
+- Chefe provisório (lógica pura + testes): espera, aviso, investida e descanso; fase 2 aos 50% da vida.
+- Arena de 30 colunas (mapa agora com 120 colunas), porta que se fecha, câmera fixa e barra de vida.
+- Mapa: símbolos `G` e `B`; mais um checkpoint antes da arena.
+- `Enemy`: `reset()` público, `hpFraction`, reaparecimento opcional (`respawnMs: null`).
+
 ## 0.10.1 - pacote 10.1
 
 - Botões: sem o dash, ataque e pulo na mesma altura; com o dash, o layout anterior (ataque acima).

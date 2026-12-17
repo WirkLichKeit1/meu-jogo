@@ -45,3 +45,16 @@ export const ENEMY_FLYER = {
   periodYMs: 1800,
   followGain: 8,
 };
+
+export const BOSS = {
+  hp: 12,
+  contactDamage: 2,
+  stunMs: 0,
+  knockbackX: 0,
+  /** Chefe não reaparece sozinho. */
+  respawnMs: null,
+  recoverMs: 700,
+  phase2Threshold: 0.5,
+  phase1: { idleMs: 700, telegraphMs: 500, chargeMs: 650, chargeSpeed: 190, charges: 1 },
+  phase2: { idleMs: 350, telegraphMs: 330, chargeMs: 650, chargeSpeed: 250, charges: 2 },
+};

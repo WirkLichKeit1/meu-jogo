@@ -57,4 +57,6 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fases 5 a 8
 
+O primeiro chefe provisório foi adiantado da Fase 6 para o vertical slice (pacote 11).
+
 Pendentes: Progressão, Conteúdo avançado, Persistência e interface, Polimento.

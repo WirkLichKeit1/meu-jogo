@@ -11,7 +11,8 @@ export interface EnemyStats {
   color: number;
   stunMs: number;
   knockbackX: number;
-  respawnMs: number;
+  /** `null`: não reaparece sozinho (chefe). */
+  respawnMs: number | null;
   contactDamage: number;
   gravity: boolean;
 }
@@ -56,6 +57,11 @@ export abstract class Enemy {
   /** Comportamento próprio; só roda se estiver vivo e sem atordoamento. */
   protected abstract think(deltaMs: number): void;
 
+  /** Fração de vida restante (0 a 1). */
+  get hpFraction(): number {
+    return this.health.hp / this.health.maxHp;
+  }
+
   update(deltaMs: number): void {
     this.health = tickHealth(this.health, deltaMs);
     if (!this.alive || this.health.stunMs > 0) return;
@@ -78,11 +84,14 @@ export abstract class Enemy {
     this.alive = false;
     this.box.setVisible(false);
     this.body.enable = false;
-    this.scene.time.delayedCall(this.stats.respawnMs, () => this.respawn());
+    if (this.stats.respawnMs !== null) {
+      this.scene.time.delayedCall(this.stats.respawnMs, () => this.reset());
+    }
     return 'killed';
   }
 
-  private respawn(): void {
+  /** Volta ao estado inicial: vida cheia, na posição de origem, vivo. */
+  reset(): void {
     this.health = createHealth(this.stats.hp);
     this.body.enable = true;
     this.body.reset(this.start.x, this.start.y);

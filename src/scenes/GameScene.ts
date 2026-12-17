@@ -8,6 +8,7 @@ import { PLAYER_MOVEMENT } from '../data/player';
 import { Effects } from '../effects/Effects';
 import { Chaser } from '../entities/Chaser';
 import type { Enemy } from '../entities/Enemy';
+import { Boss } from '../entities/Boss';
 import { Flyer } from '../entities/Flyer';
 import { Walker } from '../entities/Walker';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
@@ -50,6 +51,11 @@ export class GameScene extends Phaser.Scene {
   private dummy: Box | null = null;
   private dummyRect: Rect | null = null;
   private enemies: Enemy[] = [];
+  private boss: Boss | null = null;
+  private bossFight: 'waiting' | 'active' | 'defeated' = 'waiting';
+  private gateWall: { box: Box; colliders: Phaser.Physics.Arcade.Collider[] } | null = null;
+  private bossBar: Array<Box | Phaser.GameObjects.Text> = [];
+  private bossBarFill!: Box;
   private hitboxView!: Box;
   private dummyText!: Phaser.GameObjects.Text;
   private lifeText!: Phaser.GameObjects.Text;
@@ -109,6 +115,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.enemies = level.enemies.map((spawn) => this.spawnEnemy(spawn));
+    if (level.boss) {
+      this.boss = new Boss(this, level.boss, () => this.player.x);
+      this.enemies.push(this.boss);
+    }
     this.checkpoints = level.checkpoints.map((base) => ({
       base,
       rect: { x: base.x - 12, y: base.y - 32, width: 24, height: 32 },
@@ -150,6 +160,7 @@ export class GameScene extends Phaser.Scene {
     this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0);
     this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0);
     this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0);
+    this.createBossBar();
     this.messageText = this.add
       .text(GAME_WIDTH / 2, 44, '', { ...hud, fontSize: '12px' })
       .setOrigin(0.5)
@@ -205,6 +216,7 @@ export class GameScene extends Phaser.Scene {
     this.checkContactDamage();
     this.checkCheckpoints();
     this.checkPickups();
+    this.updateBossFight();
     if (this.player.y > this.level.heightPx + FALL_MARGIN) this.respawnPlayer();
 
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
@@ -247,6 +259,7 @@ export class GameScene extends Phaser.Scene {
         e.lastSwing = swing;
         const result = e.hurt(this.player.x);
         this.fx.enemyHit(e.box.x, e.box.y, e.color, result === 'killed');
+        if (result === 'killed' && e === this.boss) this.onBossDefeated();
       }
     }
   }
@@ -270,6 +283,72 @@ export class GameScene extends Phaser.Scene {
       if (isDead(this.playerHealth)) this.respawnPlayer(true);
       return;
     }
+  }
+
+  private createBossBar(): void {
+    const w = 160;
+    const x = (GAME_WIDTH - w) / 2;
+    const bg = this.add.rectangle(x, 14, w, 8, COLORS.checkpointOff).setOrigin(0, 0.5);
+    this.bossBarFill = this.add.rectangle(x, 14, w, 8, COLORS.boss).setOrigin(0, 0.5);
+    const label = this.add
+      .text(GAME_WIDTH / 2, 26, 'CHEFE', {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: COLORS.text,
+      })
+      .setOrigin(0.5);
+    this.bossBar = [bg, this.bossBarFill, label];
+    for (const part of this.bossBar) part.setScrollFactor(0).setVisible(false);
+  }
+
+  private updateBossFight(): void {
+    const { gate } = this.level;
+    if (!this.boss || !gate) return;
+    if (this.bossFight === 'waiting' && this.player.x >= gate.x) this.startBossFight(gate);
+    if (this.bossFight === 'active') {
+      this.bossBarFill.width = 160 * Math.max(0, this.boss.hpFraction);
+    }
+  }
+
+  /** Fecha a porta atrás do jogador, fixa a câmera na arena e acorda o chefe. */
+  private startBossFight(gate: Point): void {
+    this.bossFight = 'active';
+    const x = gate.x - 16;
+    const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground);
+    this.physics.add.existing(wall, true);
+    const colliders = [this.physics.add.collider(this.player, wall)];
+    // O chefe também não pode atravessar a porta numa investida.
+    if (this.boss) colliders.push(this.physics.add.collider(this.boss.box, wall));
+    this.gateWall = { box: wall, colliders };
+    const arenaLeft = x - 8;
+    this.cameras.main.setBounds(arenaLeft, 0, this.level.widthPx - arenaLeft, this.level.heightPx);
+    for (const part of this.bossBar) part.setVisible(true);
+    this.boss?.engage();
+    this.showMessage('Chefe!');
+  }
+
+  private openGate(): void {
+    this.gateWall?.colliders.forEach((c) => c.destroy());
+    this.gateWall?.box.destroy();
+    this.gateWall = null;
+    this.cameras.main.setBounds(0, 0, this.level.widthPx, this.level.heightPx);
+    for (const part of this.bossBar) part.setVisible(false);
+  }
+
+  /** O jogador morreu durante a luta: a porta abre e o chefe volta ao início, com vida cheia. */
+  private abortBossFight(): void {
+    this.bossFight = 'waiting';
+    this.openGate();
+    this.boss?.reset();
+  }
+
+  private onBossDefeated(): void {
+    this.bossFight = 'defeated';
+    this.openGate();
+    const { x, y } = this.boss!.box;
+    this.fx.celebrate(x, y, COLORS.boss);
+    this.fx.celebrate(x, y - 16, COLORS.pickup);
+    this.showMessage('Chefe derrotado!');
   }
 
   private respawnPoint(): Point {
@@ -329,6 +408,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private respawnPlayer(resetHealth = false): void {
+    if (this.bossFight === 'active') this.abortBossFight();
     if (resetHealth) this.playerHealth = createHealth(PLAYER_HEALTH.maxHp);
     this.motion = initialMovementState();
     this.attack = initialAttackState();

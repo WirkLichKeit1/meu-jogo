@@ -17,6 +17,7 @@ export const COLORS = {
   chaser: 0x9b6bd1,
   flyer: 0x4fb3a5,
   alert: 0xf2e46b,
+  boss: 0xb5362b,
   checkpoint: 0x6bd18a,
   checkpointOff: 0x5a6378,
   pickup: 0xf2e46b,

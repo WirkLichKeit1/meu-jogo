@@ -20,6 +20,8 @@ no ar e oscila ao redor do ponto marcado.
   desconhecidos e mapas sem exatamente um `P`, com a linha e a coluna do erro.
 - Tiles sólidos vizinhos são fundidos em poucos retângulos (menos corpos de física).
 - O fundo do mapa é aberto: cair num buraco devolve o jogador ao início.
+- Arena do chefe: a porta se fecha uma coluna antes do `G` e a câmera fica fixa na arena
+  (30 colunas = 1 tela). Se o jogador morrer, a porta abre e o chefe volta com vida cheia.
 - Altura atual de 17 linhas (272 px) para caber na tela de 270 px.
 
 ## Referências para desenhar fases (valores atuais)
