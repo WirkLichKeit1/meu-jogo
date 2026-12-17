@@ -61,6 +61,12 @@ export class GameScene extends Phaser.Scene {
     door: Box;
     colliders: Phaser.Physics.Arcade.Collider[];
   } | null = null;
+  private lever: {
+    rect: Rect;
+    handle: Box;
+    hint: Phaser.GameObjects.Text;
+    activated: boolean;
+  } | null = null;
   private bossBar: Array<Box | Phaser.GameObjects.Text> = [];
   private bossBarFill!: Box;
   private hitboxView!: Box;
@@ -174,6 +180,7 @@ export class GameScene extends Phaser.Scene {
     this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
     this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
     this.createBossBar();
+    this.createLever();
     this.messageText = this.add
       .text(GAME_WIDTH / 2, 44, '', { ...hud, fontSize: '12px' })
       .setOrigin(0.5)
@@ -256,6 +263,10 @@ export class GameScene extends Phaser.Scene {
       .setSize(hb.width, hb.height)
       .setVisible(true);
 
+    if (this.lever && !this.lever.activated && rectsOverlap(hb, this.lever.rect)) {
+      this.activateLever();
+    }
+
     const swing = this.attack.swingId;
     if (this.dummy && this.dummyRect && this.dummyLastSwing !== swing) {
       if (rectsOverlap(hb, this.dummyRect)) {
@@ -328,54 +339,102 @@ export class GameScene extends Phaser.Scene {
   /** Fecha a porta atrás do jogador, fixa a câmera na arena e acorda o chefe. */
   private startBossFight(gate: Point): void {
     this.bossFight = 'active';
-    const x = gate.x - 16;
-    const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground).setVisible(false);
-    // A porta desce do alto do vão; a parede invisível é quem bloqueia.
-    const door = this.add
-      .rectangle(x, gate.y - DOOR_HEIGHT, 16, DOOR_HEIGHT, COLORS.door)
-      .setOrigin(0.5, 0)
-      .setScale(1, 0);
-    this.tweens.add({ targets: door, scaleY: 1, duration: 220, ease: 'Quad.easeIn' });
-    this.physics.add.existing(wall, true);
-    const colliders = [this.physics.add.collider(this.player, wall)];
-    // O chefe também não pode atravessar a porta numa investida.
-    if (this.boss) colliders.push(this.physics.add.collider(this.boss.box, wall));
-    this.gateWall = { box: wall, door, colliders };
-    const arenaLeft = x - 8;
+    this.closeDoor(true);
+    const arenaLeft = gate.x - 24;
     this.cameras.main.setBounds(arenaLeft, 0, this.level.widthPx - arenaLeft, this.level.heightPx);
     for (const part of this.bossBar) part.setVisible(true);
     this.boss?.engage();
     this.showMessage('Chefe!');
   }
 
-  private openGate(): void {
-    this.gateWall?.colliders.forEach((c) => c.destroy());
-    const gateWall = this.gateWall;
-    gateWall?.box.destroy();
-    if (gateWall) {
-      this.tweens.add({
-        targets: gateWall.door,
-        scaleY: 0,
-        duration: 300,
-        ease: 'Quad.easeOut',
-        onComplete: () => gateWall.door.destroy(),
-      });
-    }
-    this.gateWall = null;
+  private endBossFightView(): void {
     this.cameras.main.setBounds(0, 0, this.level.widthPx, this.level.heightPx);
     for (const part of this.bossBar) part.setVisible(false);
+  }
+
+  /** Desce a porta no vão da arena. A parede invisível é quem bloqueia; a porta é só o visual. */
+  private closeDoor(animate: boolean): void {
+    const { gate } = this.level;
+    if (!gate || this.gateWall) return;
+    const x = gate.x - 16;
+    const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground).setVisible(false);
+    this.physics.add.existing(wall, true);
+    const door = this.add
+      .rectangle(x, gate.y - DOOR_HEIGHT, 16, DOOR_HEIGHT, COLORS.door)
+      .setOrigin(0.5, 0)
+      .setScale(1, animate ? 0 : 1);
+    if (animate) {
+      this.tweens.add({ targets: door, scaleY: 1, duration: 220, ease: 'Quad.easeIn' });
+    }
+    const colliders = [this.physics.add.collider(this.player, wall)];
+    // O chefe também não pode atravessar a porta numa investida.
+    if (this.boss) colliders.push(this.physics.add.collider(this.boss.box, wall));
+    this.gateWall = { box: wall, door, colliders };
+  }
+
+  private openDoor(): void {
+    const gateWall = this.gateWall;
+    if (!gateWall) return;
+    this.gateWall = null;
+    gateWall.colliders.forEach((c) => c.destroy());
+    gateWall.box.destroy();
+    this.tweens.add({
+      targets: gateWall.door,
+      scaleY: 0,
+      duration: 300,
+      ease: 'Quad.easeOut',
+      onComplete: () => gateWall.door.destroy(),
+    });
+  }
+
+  /** Com alavanca no mapa, a porta da arena começa fechada até o jogador golpeá-la. */
+  private createLever(): void {
+    const at = this.level.lever;
+    if (!at) return;
+    this.add.rectangle(at.x, at.y - 2, 12, 4, COLORS.checkpointOff);
+    const handle = this.add
+      .rectangle(at.x, at.y - 4, 3, 16, COLORS.door)
+      .setOrigin(0.5, 1)
+      .setAngle(-35);
+    const hint = this.add
+      .text(at.x, at.y - 30, 'golpeie', {
+        fontFamily: 'monospace',
+        fontSize: '8px',
+        color: COLORS.text,
+      })
+      .setOrigin(0.5);
+    this.lever = {
+      rect: { x: at.x - 8, y: at.y - 22, width: 16, height: 22 },
+      handle,
+      hint,
+      activated: false,
+    };
+    this.closeDoor(false);
+  }
+
+  private activateLever(): void {
+    const lever = this.lever;
+    if (!lever || lever.activated) return;
+    lever.activated = true;
+    lever.handle.setAngle(35).setFillStyle(COLORS.checkpoint);
+    lever.hint.destroy();
+    this.openDoor();
+    this.fx.celebrate(lever.rect.x + 8, lever.rect.y + 6, COLORS.door);
+    this.showMessage('Porta aberta');
   }
 
   /** O jogador morreu durante a luta: a porta abre e o chefe volta ao início, com vida cheia. */
   private abortBossFight(): void {
     this.bossFight = 'waiting';
-    this.openGate();
+    this.endBossFightView();
+    this.openDoor();
     this.boss?.reset();
   }
 
   private onBossDefeated(): void {
     this.bossFight = 'defeated';
-    this.openGate();
+    this.endBossFightView();
+    this.openDoor();
     const { x, y } = this.boss!.box;
     this.fx.celebrate(x, y, COLORS.boss);
     this.fx.celebrate(x, y - 16, COLORS.pickup);

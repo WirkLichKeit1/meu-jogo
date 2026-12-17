@@ -55,8 +55,8 @@ export const BOSS = {
   /** Chefe não reaparece sozinho. */
   respawnMs: null,
   /** Depois de cada investida ele fica cansado: é a hora de atacar. */
-  recoverMs: 1400,
+  recoverMs: 1200,
   phase2Threshold: 0.5,
-  phase1: { idleMs: 700, telegraphMs: 800, chargeMs: 600, chargeSpeed: 130, charges: 1 },
-  phase2: { idleMs: 500, telegraphMs: 550, chargeMs: 600, chargeSpeed: 170, charges: 1 },
+  phase1: { idleMs: 600, telegraphMs: 700, chargeMs: 600, chargeSpeed: 150, charges: 1 },
+  phase2: { idleMs: 450, telegraphMs: 480, chargeMs: 600, chargeSpeed: 200, charges: 1 },
 };

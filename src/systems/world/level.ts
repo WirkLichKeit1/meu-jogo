@@ -35,12 +35,14 @@ export interface LevelData {
   /** Início da luta contra o chefe: o jogador passa por esta posição. */
   gate: Point | null;
   boss: Point | null;
+  /** Alavanca que abre a porta da arena. Sem ela, a porta começa aberta. */
+  lever: Point | null;
   dummy: Point | null;
 }
 
 /**
  * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
- * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash, `G` entrada da arena do chefe, `B` chefe. Linhas em branco são ignoradas.
+ * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash, `G` entrada da arena do chefe, `B` chefe, `L` alavanca da porta. Linhas em branco são ignoradas.
  */
 export function parseLevel(text: string, tileSize = 16): LevelData {
   const lines = text
@@ -56,6 +58,7 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
   const pickups: PickupSpawn[] = [];
   let gate: Point | null = null;
   let boss: Point | null = null;
+  let lever: Point | null = null;
   const starts: Point[] = [];
   let dummy: Point | null = null;
 
@@ -84,6 +87,9 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
         case 'G':
           gate = point;
           break;
+        case 'L':
+          lever = point;
+          break;
         case 'B':
           boss = point;
           break;
@@ -109,6 +115,8 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
 
   if (boss && !gate) throw new Error('O mapa tem chefe (B) mas não tem a entrada da arena (G)');
 
+  if (lever && !gate) throw new Error('O mapa tem alavanca (L) mas não tem a porta da arena (G)');
+
   return {
     cols,
     rows: lines.length,
@@ -122,6 +130,7 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
     pickups,
     gate,
     boss,
+    lever,
     dummy,
   };
 }

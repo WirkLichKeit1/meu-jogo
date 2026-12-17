@@ -133,25 +133,25 @@ Desenhado para ser jogável no toque do celular, com os botões e a sala que tem
 **desviar de uma investida lenta e punir o chefe cansado**, sem exigir pular, dar dash e atacar
 ao mesmo tempo.
 
-- **Sala:** depois da torre há um batente (2 colunas, vão de 5 tiles) e a arena, de fundo mais
-  escuro e avermelhado, visível antes de entrar. Ao cruzar a entrada, a **porta desce** no vão
-  atrás do jogador, a câmera trava na arena e aparece a barra "CHEFE". A porta sobe ao vencer ou
-  ao morrer.
-- **Ciclo:** espera, **avisa** (fica amarelo, 0,8 s) virado para o jogador, **investe** na
-  direção travada no aviso e fica **cansado** (cor opaca, 1,4 s). O cansaço é a hora de atacar.
+- **Sala e porta:** depois da torre há um batente (2 colunas, vão de 5 tiles) e a arena, de
+  fundo mais escuro e avermelhado, visível antes de entrar. A porta (marrom) começa **fechada**.
+  Para abri-la, **golpeie a alavanca** (a poucos tiles da porta, texto "golpeie"): não é preciso
+  um botão novo. Ao cruzar a entrada, a porta **desce** atrás do jogador, a câmera trava na arena
+  e aparece a barra "CHEFE". A porta sobe ao vencer ou ao morrer, e a alavanca continua ativada.
+- **Ciclo:** espera, **avisa** (fica amarelo, 0,7 s) virado para o jogador, **investe** na
+  direção travada no aviso e fica **cansado** (cor opaca, 1,2 s). O cansaço é a hora de atacar.
 - **Só a investida machuca.** Encostar nele parado, avisando ou cansado não tira vida.
-- **Fase 2** (a partir de 50% da vida): avisa mais rápido (0,55 s) e investe mais rápido.
+- **Fase 2** (a partir de 50% da vida): avisa mais rápido (0,48 s) e investe mais rápido.
 - 8 de vida (8 golpes), sem knockback e sem atordoamento. Dano da investida: 1 (você tem 5).
 - Se o jogador morrer: a porta sobe, o chefe volta ao início com vida cheia e o jogador volta
-  ao último checkpoint (há um logo antes da sala).
+  ao último checkpoint (o do fim do buraco largo).
 - Derrotado: a porta sobe, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
 - Ainda sem recompensa: a fase de teste termina aqui (tela de conclusão é da Fase 7).
 
-| Parâmetro | Fase 1              | Fase 2              |
-| --------- | ------------------- | ------------------- |
-| espera    | 700 ms              | 500 ms              |
-| aviso     | 800 ms              | 550 ms              |
-| investida | 130 px/s por 600 ms | 170 px/s por 600 ms |
-| cansaço   | 1400 ms             | 1400 ms             |
-
-Próximo: interface mínima e sons (ver `VERTICAL_SLICE.md`).
+| Parâmetro                                                   | Fase 1              | Fase 2              |
+| ----------------------------------------------------------- | ------------------- | ------------------- |
+| espera                                                      | 600 ms              | 450 ms              |
+| aviso                                                       | 700 ms              | 480 ms              |
+| investida                                                   | 150 px/s por 600 ms | 200 px/s por 600 ms |
+| cansaço                                                     | 1200 ms             | 1200 ms             |
+| Próximo: interface mínima e sons (ver `VERTICAL_SLICE.md`). |

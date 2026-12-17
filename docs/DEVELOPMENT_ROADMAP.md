@@ -46,14 +46,14 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fase 4: Mundo e exploração
 
-| Item                           | Status   | Nota                                                 |
-| ------------------------------ | -------- | ---------------------------------------------------- |
-| Pipeline de mapas              | parcial  | formato em texto, parser validado, colisão por tiles |
-| Três regiões                   | pendente | o slice pede só uma pequena área                     |
-| Transições                     | pendente |                                                      |
-| Segredos e atalhos             | pendente |                                                      |
-| Checkpoints                    | parcial  | em memória; salvamento é da Fase 7                   |
-| Portas e habilidades de acesso | parcial  | buraco largo exige o dash (desbloqueável)            |
+| Item                           | Status   | Nota                                                                |
+| ------------------------------ | -------- | ------------------------------------------------------------------- |
+| Pipeline de mapas              | parcial  | formato em texto, parser validado, colisão por tiles                |
+| Três regiões                   | pendente | o slice pede só uma pequena área                                    |
+| Transições                     | pendente |                                                                     |
+| Segredos e atalhos             | pendente |                                                                     |
+| Checkpoints                    | parcial  | em memória; salvamento é da Fase 7                                  |
+| Portas e habilidades de acesso | parcial  | buraco largo exige o dash; porta da arena abre com alavanca (golpe) |
 
 ## Fases 5 a 8
 

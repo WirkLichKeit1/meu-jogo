@@ -23,7 +23,9 @@ no ar e oscila ao redor do ponto marcado.
 - Arena do chefe: o mapa precisa desenhar o **batente** (blocos `#` nas linhas 0 a 9 das duas
   colunas antes da arena, deixando um vão de 5 tiles de altura). A porta desce nesse vão, uma
   coluna antes do `G`, e a câmera fica fixa na arena (30 colunas = 1 tela). O fundo da sala é
-  desenhado automaticamente a partir do `G`. Se o jogador morrer, a porta abre e o chefe volta com vida cheia.
+  desenhado automaticamente a partir do `G`.
+- Com um `L` no mapa, a porta da arena começa **fechada** e abre quando o jogador golpeia a
+  alavanca (um texto "golpeie" aparece sobre ela). Sem `L`, a porta começa aberta. Se o jogador morrer, a porta abre e o chefe volta com vida cheia.
 - Altura atual de 17 linhas (272 px) para caber na tela de 270 px.
 
 ## Referências para desenhar fases (valores atuais)

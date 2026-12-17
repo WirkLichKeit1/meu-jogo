@@ -36,6 +36,11 @@ describe('parseLevel', () => {
     expect(() => parseLevel('P.B\n###')).toThrow(/entrada da arena/);
   });
 
+  it('lê a alavanca e exige a porta da arena', () => {
+    expect(parseLevel('PLG\n###').lever).toEqual({ x: 24, y: 16 });
+    expect(() => parseLevel('PL.\n###')).toThrow(/porta da arena/);
+  });
+
   it('lê o alvo de treino', () => {
     expect(parseLevel('P.T\n###').dummy).toEqual({ x: 40, y: 16 });
   });
@@ -73,6 +78,11 @@ describe('mergeSolidRuns', () => {
 
 describe('level1.txt', () => {
   const lv = parseLevel(level1);
+  it('tem a alavanca antes da porta', () => {
+    expect(lv.lever).not.toBeNull();
+    expect(lv.lever!.x).toBeLessThan(lv.gate!.x);
+  });
+
   it('tem a arena e o chefe', () => {
     expect(lv.gate).not.toBeNull();
     expect(lv.boss).not.toBeNull();

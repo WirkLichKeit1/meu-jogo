@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 - pacote 12
+
+- Alavanca (`L`) que abre a porta da arena com um golpe; a porta começa fechada. O terceiro
+  checkpoint saiu (ficava perto demais do anterior) e deu lugar à alavanca.
+- Chefe um pouco mais difícil: aviso 0,7 s, investida 150 px/s, cansaço 1,2 s; fase 2 a 200 px/s.
+- A porta passou a ser um elemento persistente (`closeDoor`/`openDoor`), não só da luta.
+
 ## 0.11.1 - pacote 11.1
 
 - Chefe rebalanceado: 8 de vida, dano 1, só machuca durante a investida (mais lenta e com aviso
