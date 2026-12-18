@@ -4,4 +4,6 @@ export const settings = {
   effects: true,
   /** FPS e contador de golpes no alvo de treino. */
   debugHud: true,
+  /** Índice de `VOLUME_LEVELS`: 0 mudo, 1 baixo, 2 médio, 3 alto. */
+  volume: 2,
 };

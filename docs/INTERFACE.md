@@ -5,12 +5,12 @@ Visual neutro e sem identidade própria: a identidade visual da interface é dec
 ## Telas
 
 - **Menu principal** (`MenuScene`): "Jogar" (também liga a tela cheia e a trava horizontal) e
-  "Efeitos: ligados/desligados". Teclado: Enter ou Espaço.
+  "Efeitos: ligados/desligados" e "Volume" (mudo, baixo, médio, alto). Teclado: Enter ou Espaço.
 - **HUD** (sempre acima do mundo): 5 corações de vida no canto superior esquerdo; FPS e
   contador de golpes do alvo de treino logo abaixo (a "info de teste" pode ser desligada);
   botão de pausa `||` e botão de tela cheia `[ ]` no canto superior direito; barra "CHEFE" e
   mensagens no topo, ao centro.
-- **Pausa** (`PauseScene`, por cima do jogo pausado): Continuar, Efeitos, Info de teste e Sair
+- **Pausa** (`PauseScene`, por cima do jogo pausado): Continuar, Efeitos, Volume, Info de teste e Sair
   para o menu. Abre pelo botão `||`, pela tecla ESC e **automaticamente quando o app perde o
   foco** (aba escondida ou janela sem foco). Ao voltar, os botões de toque são soltos para
   nenhum ficar "preso".
@@ -20,7 +20,7 @@ Visual neutro e sem identidade própria: a identidade visual da interface é dec
 
 ## Configurações
 
-`src/core/Settings.ts`: `effects` (tremor e partículas) e `debugHud`. **Ficam só em memória:**
+`src/core/Settings.ts`: `effects` (tremor e partículas), `debugHud` e `volume` (ver `AUDIO.md`). **Ficam só em memória:**
 voltam ao padrão ao recarregar a página. Salvar é parte da persistência (Fase 7).
 
 ## Reinício da cena

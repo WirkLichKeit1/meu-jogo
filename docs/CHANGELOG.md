@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0 - pacote 15
+
+- Efeitos sonoros provisórios, sintetizados no código (Web Audio): 16 sons para pulo, dash,
+  golpe, acertos, dano, morte, checkpoint, item, alavanca, porta, chefe e vitória.
+- Botão de volume (mudo, baixo, médio, alto) no menu principal e na pausa.
+- Novo `docs/AUDIO.md`.
+
 ## 0.14.0 - pacote 14
 
 - Interface mínima provisória: menu principal, menu de pausa (botão, ESC e pausa automática ao

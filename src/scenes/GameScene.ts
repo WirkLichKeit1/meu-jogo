@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
+import { playSound, unlockAudio } from '../audio/audio';
 import { settings } from '../core/Settings';
 import { PLAYER_DEATH, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
@@ -280,13 +281,17 @@ export class GameScene extends Phaser.Scene {
         delta,
         PLAYER_MOVEMENT,
       );
+      if (result.state.jumping && !this.motion.jumping) playSound('jump');
+      if (result.state.dashMs > 0 && this.motion.dashMs === 0) playSound('dash');
       this.motion = result.state;
       body.setAllowGravity(!result.ignoreGravity);
       body.setVelocity(result.vx, result.vy);
       this.player.setFillStyle(result.ignoreGravity ? COLORS.dash : COLORS.player);
     }
 
+    const attackBefore = this.attack.phase;
     this.attack = stepAttack(this.attack, attackPressed && !stunned, delta, PLAYER_ATTACK);
+    if (attackBefore === 'idle' && this.attack.phase !== 'idle') playSound('attack');
     this.updateAttack();
     for (const e of this.enemies) e.update(delta);
     this.checkContactDamage();
@@ -331,6 +336,7 @@ export class GameScene extends Phaser.Scene {
         this.dummyHits += 1;
         this.dummyText.setText(`golpes: ${this.dummyHits}`);
         this.fx.enemyHit(this.dummy.x, this.dummy.y, COLORS.dummy, false);
+        playSound('hit');
         const dummy = this.dummy;
         dummy.setFillStyle(COLORS.dash);
         this.time.delayedCall(90, () => dummy.setFillStyle(COLORS.dummy));
@@ -341,6 +347,7 @@ export class GameScene extends Phaser.Scene {
         e.lastSwing = swing;
         const result = e.hurt(this.player.x);
         this.fx.enemyHit(e.box.x, e.box.y, e.color, result === 'killed');
+        playSound(result === 'killed' ? 'enemyKill' : 'hit');
         if (result === 'killed' && e === this.boss) this.onBossDefeated();
       }
     }
@@ -355,6 +362,7 @@ export class GameScene extends Phaser.Scene {
       if (!r.applied) return;
       this.playerHealth = r.health;
       this.fx.playerHit(this.player.x, this.player.y, COLORS.player);
+      playSound('playerHit');
       const kb = knockbackVelocity(
         e.box.x,
         this.player.x,
@@ -421,6 +429,7 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setScale(1, animate ? 0 : 1);
     if (animate) {
+      playSound('doorClose');
       this.tweens.add({ targets: door, scaleY: 1, duration: 220, ease: 'Quad.easeIn' });
     }
     const colliders = [this.physics.add.collider(this.player, wall)];
@@ -433,6 +442,7 @@ export class GameScene extends Phaser.Scene {
     const gateWall = this.gateWall;
     if (!gateWall) return;
     this.gateWall = null;
+    playSound('doorOpen');
     gateWall.colliders.forEach((c) => c.destroy());
     gateWall.box.destroy();
     this.tweens.add({
@@ -477,6 +487,7 @@ export class GameScene extends Phaser.Scene {
     lever.hint.setVisible(false);
     this.openDoor();
     this.fx.celebrate(lever.rect.x + 8, lever.rect.y + 6, COLORS.door);
+    playSound('lever');
     this.showMessage('Porta aberta');
   }
 
@@ -507,6 +518,7 @@ export class GameScene extends Phaser.Scene {
     this.fx.celebrate(x, y, COLORS.boss);
     this.fx.celebrate(x, y - 16, COLORS.pickup);
     this.showMessage('Chefe derrotado!');
+    this.time.delayedCall(300, () => playSound('victory'));
     this.time.delayedCall(2200, () => {
       if (!this.scene.isActive() || this.dying) return;
       this.scene.launch(SCENES.victory);
@@ -532,6 +544,7 @@ export class GameScene extends Phaser.Scene {
     );
     const { base } = this.checkpoints[touched];
     this.fx.celebrate(base.x, base.y - 14, COLORS.checkpoint);
+    playSound('checkpoint');
     this.showMessage('Checkpoint');
   }
 
@@ -545,6 +558,7 @@ export class GameScene extends Phaser.Scene {
       this.abilities = unlockAbility(this.abilities, p.kind);
       this.layoutActionButtons();
       this.fx.celebrate(p.box.x, p.box.y, COLORS.pickup);
+      playSound('pickup');
       this.showMessage('Dash desbloqueado!  (botão >> ou tecla X)');
     }
   }
@@ -589,6 +603,7 @@ export class GameScene extends Phaser.Scene {
   private beginDeath(): void {
     if (this.dying) return;
     this.dying = true;
+    playSound('death');
     this.cameras.main.fadeOut(PLAYER_DEATH.fadeOutMs, 0, 0, 0);
     this.time.delayedCall(PLAYER_DEATH.fadeOutMs + PLAYER_DEATH.blackMs, () => this.finishDeath());
   }
@@ -668,6 +683,7 @@ export class GameScene extends Phaser.Scene {
       this.dashQueued = false;
       this.attackQueued = false;
       this.applySettings();
+      unlockAudio();
     };
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

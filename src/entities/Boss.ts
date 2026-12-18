@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { COLORS } from '../core/Config';
 import { BOSS } from '../data/combat';
+import { playSound } from '../audio/audio';
 import { initialBossState, isDangerous, stepBoss } from '../systems/enemy/boss';
 import type { Point } from '../systems/world/level';
 import { Enemy } from './Enemy';
@@ -40,9 +41,14 @@ export class Boss extends Enemy {
   protected think(deltaMs: number): void {
     if (!this.active) return;
     const r = stepBoss(this.state, this.box.x, this.getTargetX(), this.hpFraction, deltaMs, BOSS);
+    const previous = this.state.mode;
     this.state = r.state;
     this.body.setVelocityX(r.vx);
     const mode = r.state.mode;
+    if (mode !== previous) {
+      if (mode === 'telegraph') playSound('bossAlert');
+      else if (mode === 'charge') playSound('bossCharge');
+    }
     // amarelo: vai investir; opaco: cansado, é a hora de atacar
     this.box.setFillStyle(
       mode === 'telegraph'

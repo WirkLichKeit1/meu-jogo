@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { settings } from '../core/Settings';
-import { createMenuButton, debugLabel, effectsLabel } from '../ui/MenuButton';
+import { nextVolumeIndex } from '../audio/volume';
+import { createMenuButton, debugLabel, effectsLabel, volumeLabel } from '../ui/MenuButton';
 
 /** Menu de pausa: roda por cima da cena do jogo, que fica pausada por baixo. */
 export class PauseScene extends Phaser.Scene {
@@ -13,22 +14,59 @@ export class PauseScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     this.add.rectangle(cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65);
     this.add
-      .text(cx, 46, 'Pausado', { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
+      .text(cx, 36, 'Pausado', { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
       .setOrigin(0.5);
 
-    createMenuButton(this, cx, 92, 'Continuar', () => this.resume());
-    const effects = createMenuButton(this, cx, 130, effectsLabel(), () => {
-      settings.effects = !settings.effects;
-      effects.setLabel(effectsLabel());
-    });
-    const debug = createMenuButton(this, cx, 168, debugLabel(), () => {
-      settings.debugHud = !settings.debugHud;
-      debug.setLabel(debugLabel());
-    });
-    createMenuButton(this, cx, 206, 'Sair para o menu', () => {
-      this.scene.stop(SCENES.game);
-      this.scene.start(SCENES.menu);
-    });
+    const h = 28;
+    createMenuButton(this, cx, 74, 'Continuar', () => this.resume(), 170, h);
+    const effects = createMenuButton(
+      this,
+      cx,
+      107,
+      effectsLabel(),
+      () => {
+        settings.effects = !settings.effects;
+        effects.setLabel(effectsLabel());
+      },
+      170,
+      h,
+    );
+    const volume = createMenuButton(
+      this,
+      cx,
+      140,
+      volumeLabel(),
+      () => {
+        settings.volume = nextVolumeIndex(settings.volume);
+        volume.setLabel(volumeLabel());
+      },
+      170,
+      h,
+    );
+    const debug = createMenuButton(
+      this,
+      cx,
+      173,
+      debugLabel(),
+      () => {
+        settings.debugHud = !settings.debugHud;
+        debug.setLabel(debugLabel());
+      },
+      170,
+      h,
+    );
+    createMenuButton(
+      this,
+      cx,
+      206,
+      'Sair para o menu',
+      () => {
+        this.scene.stop(SCENES.game);
+        this.scene.start(SCENES.menu);
+      },
+      170,
+      h,
+    );
 
     this.input.keyboard?.once('keydown-ESC', () => this.resume());
   }
