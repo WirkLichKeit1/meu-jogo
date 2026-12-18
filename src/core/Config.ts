@@ -5,6 +5,8 @@ export const SCENES = {
   boot: 'BootScene',
   menu: 'MenuScene',
   game: 'GameScene',
+  pause: 'PauseScene',
+  victory: 'VictoryScene',
 } as const;
 
 export const COLORS = {
@@ -17,6 +19,10 @@ export const COLORS = {
   chaser: 0x9b6bd1,
   flyer: 0x4fb3a5,
   alert: 0xf2e46b,
+  heart: 0xd9546a,
+  heartEmpty: 0x3a4256,
+  uiButton: 0x3a4256,
+  uiButtonActive: 0x58627a,
   boss: 0xb5362b,
   bossTired: 0x7d4a45,
   door: 0xb07a3a,

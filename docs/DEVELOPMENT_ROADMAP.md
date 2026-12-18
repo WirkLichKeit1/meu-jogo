@@ -55,7 +55,19 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 | Checkpoints                    | parcial  | em memória; salvamento é da Fase 7                                  |
 | Portas e habilidades de acesso | parcial  | buraco largo exige o dash; porta da arena abre com alavanca (golpe) |
 
-## Fases 5 a 8
+## Fase 7: Persistência e interface (parte da interface, adiantada para o slice)
+
+| Item              | Status   | Nota                                                   |
+| ----------------- | -------- | ------------------------------------------------------ |
+| Menu principal    | feito    | provisório (pacote 14)                                 |
+| Menu de pausa     | feito    | botão, ESC e pausa automática ao perder o foco         |
+| HUD               | parcial  | corações; falta o resto conforme os sistemas crescerem |
+| Configurações     | parcial  | efeitos e info de teste, só em memória                 |
+| Tela de morte     | feito    | tela preta com reinício (sem tela própria)             |
+| Tela de conclusão | feito    | provisória                                             |
+| Persistência      | pendente | salvamento (IndexedDB), checkpoints e opções salvos    |
+
+## Fases 5, 6 e 8
 
 O primeiro chefe provisório foi adiantado da Fase 6 para o vertical slice (pacote 11).
 

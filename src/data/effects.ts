@@ -1,6 +1,5 @@
-/** Efeitos de combate provisórios (ms). `enabled` será uma opção do jogador no futuro. */
+/** Efeitos de combate provisórios (ms). O interruptor está em `settings.effects`. */
 export const EFFECTS = {
-  enabled: true,
   hitstopMs: { enemyHit: 60, enemyKill: 110, playerHit: 90 },
   shake: {
     enemyHit: { ms: 80, intensity: 0.002 },

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 - pacote 14
+
+- Interface mínima provisória: menu principal, menu de pausa (botão, ESC e pausa automática ao
+  perder o foco), HUD com corações e tela de conclusão depois do chefe.
+- Configurações em memória (`settings`): efeitos e info de teste.
+- `GameScene.init()` zera o estado, permitindo "Jogar de novo" e voltar ao menu.
+- Novo `docs/INTERFACE.md`.
+
 ## 0.13.0 - pacote 13
 
 - Morte com tela preta (fade) e reinício: ao morrer na luta com o chefe, a porta volta a ficar

@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { settings } from '../core/Settings';
 import { EFFECTS } from '../data/effects';
 import { burstTargets } from '../systems/effects/burst';
 import {
@@ -49,18 +50,18 @@ export class Effects {
   }
 
   private freeze(ms: number): void {
-    if (!EFFECTS.enabled) return;
+    if (!settings.effects) return;
     const wasFrozen = this.frozen;
     this.hitstop = startHitstop(this.hitstop, ms);
     if (!wasFrozen) this.scene.physics.world.pause();
   }
 
   private shake(ms: number, intensity: number): void {
-    if (EFFECTS.enabled) this.scene.cameras.main.shake(ms, intensity);
+    if (settings.effects) this.scene.cameras.main.shake(ms, intensity);
   }
 
   private burst(x: number, y: number, color: number, count: number, distance: number): void {
-    if (!EFFECTS.enabled) return;
+    if (!settings.effects) return;
     for (const t of burstTargets(count, distance)) {
       const p = this.scene.add.rectangle(x, y, 3, 3, color);
       this.scene.tweens.add({

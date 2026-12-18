@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
+import { settings } from '../core/Settings';
 import { PLAYER_DEATH, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
@@ -16,6 +17,7 @@ import { knockbackVelocity } from '../systems/combat/knockback';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
 import { initialAbilities, unlockAbility } from '../systems/progress/abilities';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
+import { heartStates } from '../systems/ui/hearts';
 import { deathReset, type BossFightState } from '../systems/world/bossFight';
 import { touchedCheckpoint } from '../systems/world/checkpoints';
 import {
@@ -73,7 +75,7 @@ export class GameScene extends Phaser.Scene {
   private bossBarFill!: Box;
   private hitboxView!: Box;
   private dummyText!: Phaser.GameObjects.Text;
-  private lifeText!: Phaser.GameObjects.Text;
+  private hearts: Box[] = [];
   private fpsText!: Phaser.GameObjects.Text;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private dashKeys: Phaser.Input.Keyboard.Key[] = [];
@@ -87,9 +89,41 @@ export class GameScene extends Phaser.Scene {
   private playerHealth = createHealth(PLAYER_HEALTH.maxHp);
   private dummyHits = 0;
   private dummyLastSwing = 0;
+  private pauseKey?: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super(SCENES.game);
+  }
+
+  /** Roda a cada início da cena: zera todo o estado, pois a mesma instância é reaproveitada. */
+  init(): void {
+    this.abilities = initialAbilities();
+    this.checkpoints = [];
+    this.activeCheckpoint = null;
+    this.pickups = [];
+    this.dashButton = [];
+    this.attackButton = [];
+    this.dummy = null;
+    this.dummyRect = null;
+    this.enemies = [];
+    this.boss = null;
+    this.bossFight = 'waiting';
+    this.dying = false;
+    this.gateWall = null;
+    this.lever = null;
+    this.bossBar = [];
+    this.hearts = [];
+    this.dashKeys = [];
+    this.attackKeys = [];
+    this.hold = { left: false, right: false, jump: false };
+    this.jumpQueued = false;
+    this.dashQueued = false;
+    this.attackQueued = false;
+    this.motion = initialMovementState();
+    this.attack = initialAttackState();
+    this.playerHealth = createHealth(PLAYER_HEALTH.maxHp);
+    this.dummyHits = 0;
+    this.dummyLastSwing = 0;
   }
 
   create(): void {
@@ -175,12 +209,22 @@ export class GameScene extends Phaser.Scene {
     this.attackKeys = this.addKeys([codes.Z, codes.C]);
     this.createTouchButtons();
     this.createFullscreenButton();
+    this.createPauseButton();
     this.layoutActionButtons();
 
     const hud = { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text };
-    this.fpsText = this.add.text(6, 4, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
-    this.dummyText = this.add.text(6, 16, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
-    this.lifeText = this.add.text(6, 28, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    for (let i = 0; i < PLAYER_HEALTH.maxHp; i += 1) {
+      this.hearts.push(
+        this.add
+          .rectangle(10 + i * 11, 9, 8, 8, COLORS.heart)
+          .setScrollFactor(0)
+          .setDepth(HUD_DEPTH),
+      );
+    }
+    this.fpsText = this.add.text(6, 18, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.dummyText = this.add.text(6, 29, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.applySettings();
+    this.setupPause();
     this.createBossBar();
     this.createLever();
     this.messageText = this.add
@@ -199,6 +243,10 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     if (this.fx.frozen) return;
+    if (this.pauseKey && Phaser.Input.Keyboard.JustDown(this.pauseKey)) {
+      this.openPause();
+      return;
+    }
 
     this.playerHealth = tickHealth(this.playerHealth, delta);
     const stunned = this.playerHealth.stunMs > 0;
@@ -249,7 +297,9 @@ export class GameScene extends Phaser.Scene {
 
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
     this.player.setAlpha(blink ? 0.35 : 1);
-    this.lifeText.setText(`vida: ${this.playerHealth.hp}`);
+    heartStates(this.playerHealth.hp, PLAYER_HEALTH.maxHp).forEach((full, i) =>
+      this.hearts[i].setFillStyle(full ? COLORS.heart : COLORS.heartEmpty),
+    );
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} FPS`);
   }
 
@@ -457,6 +507,11 @@ export class GameScene extends Phaser.Scene {
     this.fx.celebrate(x, y, COLORS.boss);
     this.fx.celebrate(x, y - 16, COLORS.pickup);
     this.showMessage('Chefe derrotado!');
+    this.time.delayedCall(2200, () => {
+      if (!this.scene.isActive() || this.dying) return;
+      this.scene.launch(SCENES.victory);
+      this.scene.pause();
+    });
   }
 
   private respawnPoint(): Point {
@@ -581,6 +636,56 @@ export class GameScene extends Phaser.Scene {
     for (const part of this.dashButton) part.setVisible(unlocked);
     const [x, ay] = unlocked ? [GAME_WIDTH - 68, y - 50] : [GAME_WIDTH - 96, y];
     for (const part of this.attackButton) part.setPosition(x, ay);
+  }
+
+  private createPauseButton(): void {
+    const x = GAME_WIDTH - 56;
+    const y = 22;
+    const btn = this.add
+      .rectangle(x, y, 28, 28, COLORS.button, 0.18)
+      .setScrollFactor(0)
+      .setDepth(HUD_DEPTH)
+      .setInteractive();
+    this.add
+      .text(x, y, '||', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(HUD_DEPTH);
+    btn.on('pointerup', () => this.openPause());
+  }
+
+  /** Pausa por botão, pela tecla ESC e automaticamente quando o app perde o foco. */
+  private setupPause(): void {
+    this.pauseKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    const onLostFocus = (): void => this.openPause();
+    const events = this.game.events;
+    events.on(Phaser.Core.Events.HIDDEN, onLostFocus);
+    events.on(Phaser.Core.Events.BLUR, onLostFocus);
+    // Ao voltar da pausa: soltar botões que ficaram "presos" e reaplicar as configurações.
+    const onResume = (): void => {
+      this.hold = { left: false, right: false, jump: false };
+      this.jumpQueued = false;
+      this.dashQueued = false;
+      this.attackQueued = false;
+      this.applySettings();
+    };
+    this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      events.off(Phaser.Core.Events.HIDDEN, onLostFocus);
+      events.off(Phaser.Core.Events.BLUR, onLostFocus);
+      this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+    });
+  }
+
+  private openPause(): void {
+    if (this.dying || !this.scene.isActive()) return;
+    this.scene.launch(SCENES.pause);
+    this.scene.pause();
+  }
+
+  private applySettings(): void {
+    this.fpsText.setVisible(settings.debugHud);
+    this.dummyText.setVisible(settings.debugHud);
   }
 
   private createFullscreenButton(): void {

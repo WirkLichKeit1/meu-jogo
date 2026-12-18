@@ -3,6 +3,8 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH } from './Config';
 import { BootScene } from '../scenes/BootScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { GameScene } from '../scenes/GameScene';
+import { PauseScene } from '../scenes/PauseScene';
+import { VictoryScene } from '../scenes/VictoryScene';
 
 export function createGame(): Phaser.Game {
   return new Phaser.Game({
@@ -21,6 +23,6 @@ export function createGame(): Phaser.Game {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 900 }, debug: false },
     },
-    scene: [BootScene, MenuScene, GameScene],
+    scene: [BootScene, MenuScene, GameScene, PauseScene, VictoryScene],
   });
 }

@@ -99,7 +99,7 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
   durante o atordoamento.
 - **Tremor de tela:** leve ao acertar um inimigo, forte ao levar dano.
 - **Partículas:** pequenos quadrados que se espalham e somem (explosão maior ao derrotar).
-- `EFFECTS.enabled` desliga tudo; vai virar opção do jogador na fase de interface.
+- O interruptor está em `settings.effects` (menu principal e menu de pausa).
 
 | Situação       | Pausa  | Tremor        | Partículas |
 | -------------- | ------ | ------------- | ---------- |
