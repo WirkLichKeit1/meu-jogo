@@ -62,16 +62,10 @@ export const SOUNDS: Record<SoundName, SoundDef> = {
   lever: { type: 'square', from: 150, to: 260, durationMs: 80, volume: 0.25 },
   doorOpen: { type: 'noise', from: 500, to: 120, durationMs: 420, volume: 0.3 },
   doorClose: { type: 'noise', from: 350, to: 80, durationMs: 260, volume: 0.4 },
-  bossAlert: {
-    type: 'square',
-    from: 392,
-    to: 392,
-    durationMs: 240,
-    volume: 0.18,
-    notes: [392, 392],
-    noteMs: 120,
-  },
-  bossCharge: { type: 'noise', from: 1000, to: 200, durationMs: 350, volume: 0.35 },
+  // Os sons do chefe se repetem a cada ciclo da luta, então são curtos, graves e suaves
+  // (onda triangular/senoidal), sem ruído nem onda quadrada. O aviso principal é o amarelo.
+  bossAlert: { type: 'triangle', from: 240, to: 200, durationMs: 170, volume: 0.12 },
+  bossCharge: { type: 'sine', from: 150, to: 60, durationMs: 280, volume: 0.22 },
   victory: {
     type: 'triangle',
     from: 392,

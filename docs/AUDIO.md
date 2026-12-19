@@ -35,6 +35,12 @@ ainda não existem e dependem de decisões em aberto.
 | bossCharge | chefe começa a investida                    |
 | victory    | chefe derrotado                             |
 
+## Sons que se repetem
+
+Os sons do chefe (`bossAlert`, `bossCharge`) tocam a cada ciclo da luta. Por isso são curtos,
+graves e suaves, sem onda quadrada nem ruído. Regra para sons repetitivos: ondas suaves, volume
+baixo e duração curta.
+
 ## Pendente
 
 Música; sons ambiente; mixagem (hoje todos os sons têm volumes parecidos); volumes separados

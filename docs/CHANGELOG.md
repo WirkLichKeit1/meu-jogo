@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1 - pacote 15.1
+
+- Sons do chefe suavizados: o aviso virou um tom triangular grave e curto e a investida, um
+  "tum" senoidal baixo (antes: bip de onda quadrada e rugido de ruído, insuportáveis ao repetir).
+
 ## 0.15.0 - pacote 15
 
 - Efeitos sonoros provisórios, sintetizados no código (Web Audio): 16 sons para pulo, dash,
