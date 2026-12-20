@@ -18,6 +18,25 @@ const P = (px: number, py: number): Phaser.Math.Vector2 => new Phaser.Math.Vecto
  * cenário ser igual a cada início de fase).
  */
 
+/**
+ * Deslocamento das camadas de paralaxe (pacote 19.1).
+ *
+ * Com o zoom 2, o `centerOn(240, 135)` deixa o scroll da câmera principal
+ * em (-240, -135) (ver `src/core/Camera.ts`). Um objeto com fator de rolagem
+ * `f` renderiza deslocado de `240 × (1 − f)` na horizontal e `135 × (1 − f)`
+ * na vertical em relação à posição lógica 2× — para o céu (f = 0) isso
+ * empurrava tudo para fora da tela (a lua e as estrelas sumiram no vídeo
+ * do pacote 19). Por isso cada camada nasce deslocada de
+ * `(240 × (1 − f), 135 × (1 − f))`, o que devolve cada elemento para a
+ * posição 2× exata sem tocar no movimento relativo da paralaxe.
+ */
+const PARALLAX_SHIFT = {
+  sky: { x: 240, y: 135 },
+  hills: { x: 180, y: 101 },
+  trees: { x: 120, y: 68 },
+  fireflies: { x: 72, y: 41 },
+};
+
 /** Fundo: céu, lua, estrelas, colinas e árvores, com paralaxe. */
 export function createBackground(
   scene: Phaser.Scene,
@@ -33,6 +52,7 @@ export function createBackground(
   // Céu com gradiente (fixo na câmera, atrás de tudo).
   const sky = add();
   sky.setScrollFactor(0).setDepth(-100);
+  sky.setPosition(PARALLAX_SHIFT.sky.x, PARALLAX_SHIFT.sky.y);
   sky.fillGradientStyle(
     PALETTE.skyTop,
     PALETTE.skyTop,
@@ -48,6 +68,7 @@ export function createBackground(
   // Estrelas.
   const stars = add();
   stars.setScrollFactor(0).setDepth(-99);
+  stars.setPosition(PARALLAX_SHIFT.sky.x, PARALLAX_SHIFT.sky.y);
   for (let i = 0; i < 40; i += 1) {
     const sx = (i * 97 + 31) % GAME_WIDTH;
     const sy = (i * 53 + 17) % 110;
@@ -58,6 +79,7 @@ export function createBackground(
   // Lua com halo e crateras.
   const moon = add();
   moon.setScrollFactor(0).setDepth(-99);
+  moon.setPosition(PARALLAX_SHIFT.sky.x, PARALLAX_SHIFT.sky.y);
   moon.fillStyle(PALETTE.moonHalo, 0.12);
   moon.fillCircle(400, 42, 34);
   moon.fillStyle(PALETTE.moonHalo, 0.2);
@@ -71,6 +93,7 @@ export function createBackground(
   // Colinas distantes (paralaxe lenta).
   const hills = add();
   hills.setScrollFactor(0.25).setDepth(-90);
+  hills.setPosition(PARALLAX_SHIFT.hills.x, PARALLAX_SHIFT.hills.y);
   hills.fillStyle(PALETTE.hillFar);
   for (let i = 0; i < 6; i += 1) {
     const hx = i * 340 - 40;
@@ -80,6 +103,7 @@ export function createBackground(
   // Árvores próximas (paralaxe média): tronco, copa com luz e galhos.
   const trees = add();
   trees.setScrollFactor(0.5).setDepth(-80);
+  trees.setPosition(PARALLAX_SHIFT.trees.x, PARALLAX_SHIFT.trees.y);
   for (let i = 0; i < 8; i += 1) {
     const tx = 60 + i * 260 + ((i * 37) % 60);
     const th = 150 + ((i * 29) % 40);
@@ -98,6 +122,7 @@ export function createBackground(
   // Vaga-lumes (pontos âmbar com brilho).
   const fireflies = add();
   fireflies.setScrollFactor(0.7).setDepth(-70);
+  fireflies.setPosition(PARALLAX_SHIFT.fireflies.x, PARALLAX_SHIFT.fireflies.y);
   for (let i = 0; i < 24; i += 1) {
     const fx = (i * 173 + 50) % levelWidthPx;
     const fy = 90 + ((i * 61) % 110);

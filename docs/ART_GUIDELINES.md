@@ -106,6 +106,21 @@ lógicas (480×270) e nenhuma posição ou fonte precisou mudar. A barra de
 carregamento do `BootScene` usa a câmera lógica desde o `init()`, senão
 ela apareceria com 1/4 do tamanho durante o `preload()`.
 
+O pacote 19.1 corrige o que o 19 deixou errado: o `setScrollFactor(0)` NÃO
+funciona numa câmera com zoom 2. O zoom é aplicado em volta do centro do
+viewport, e o objeto com fator 0 não recebe o scroll da câmera, então ele
+renderiza em `2 × posição − (480, 270)` — deslocado para cima e para a
+esquerda por metade do canvas. No vídeo do 19, os corações, o FPS, os
+"golpes", a pausa e a tela cheia sumiram para fora da tela, os botões de
+ataque e pulo apareceram no topo, e a lua e as estrelas do fundo sumiram
+pelo mesmo motivo. A correção tem duas partes: a câmera do HUD é
+centralizada com o mesmo `centerOn(240, 135)` da principal e o HUD usa o
+fator padrão (1), renderizando em exatamente `2 × posição`; e cada camada
+de paralaxe do fundo nasce deslocada de `240 × (1 − f)` na horizontal e
+`135 × (1 − f)` na vertical (`PARALLAX_SHIFT` em `src/art/sceneryArt.ts`),
+o que devolve cada elemento para a posição 2× exata sem tocar no
+movimento relativo da paralaxe.
+
 ## Como a arte é gerada
 
 - `src/art/textures.ts`: gera todas as texturas de personagens e itens uma

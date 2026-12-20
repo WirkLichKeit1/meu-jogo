@@ -21,7 +21,11 @@ export const GAME_HEIGHT = 270;
  * câmera ignorando a camada do outro (`ignore`). O HUD continua nas
  * coordenadas lógicas (480×270) e a física, as hitboxes e o mapa não
  * mudam. O pacote 18.5 tinha revertido para 1× por falta dessa separação;
- * com ela, o 2× volta sem quebrar o HUD.
+ * com ela, o 2× volta sem quebrar o HUD. Detalhe corrigido no pacote
+ * 19.1: o `setScrollFactor(0)` NÃO serve numa câmera com zoom 2 (o objeto
+ * renderiza em `2 × posição − (480, 270)`), então o HUD usa o fator
+ * padrão (1) com a câmera do HUD centrada, e cada camada de paralaxe do
+ * fundo tem um deslocamento próprio (ver `src/art/sceneryArt.ts`).
  */
 export const RENDER_SCALE = 2;
 export const RENDER_WIDTH = GAME_WIDTH * RENDER_SCALE;

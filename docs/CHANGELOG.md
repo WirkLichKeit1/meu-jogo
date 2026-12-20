@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.18.1 - pacote 19.1 (HUD e fundo no lugar no 2×)
+
+- Correção do HUD fora do lugar no pacote 19, achada no vídeo do dev: os
+  corações, o FPS, os "golpes", a pausa e a tela cheia sumiam para fora da
+  tela e os botões de ataque e pulo apareciam no topo. Causa, confirmada no
+  código-fonte do Phaser 4.3.0 (`BaseCamera.centerOn`): o zoom é aplicado em
+  volta do centro do viewport, e um objeto com `setScrollFactor(0)` não
+  recebe o scroll da câmera — com zoom 2 ele renderiza em
+  `2 × posição − (480, 270)`. A correção: a câmera do HUD é centralizada
+  com o mesmo `centerOn(240, 135)` da principal (scroll -240, -135) e o HUD
+  usa o fator padrão (1), renderizando em exatamente `2 × posição` e sem
+  nunca se mover, já que essa câmera nunca rola.
+- Correção do fundo no 2×, pelo mesmo motivo: a lua e as estrelas (fator 0)
+  sumiram no vídeo do 19, e as colinas, árvores e vaga-lumes estavam
+  deslocados. Cada camada de paralaxe agora nasce deslocada de
+  `240 × (1 − f)` na horizontal e `135 × (1 − f)` na vertical
+  (`PARALLAX_SHIFT` em `src/art/sceneryArt.ts`), o que devolve cada elemento
+  para a posição 2× exata sem tocar no movimento relativo da paralaxe.
+- Docs: `docs/TECHNICAL_ARCHITECTURE.md` estava desatualizado (dizia
+  "pixel art ligado", que o HUD usava `setScrollFactor(0)` e que os testes
+  com Vitest eram "próxima etapa", e a lista de pastas não tinha `src/art/`
+  nem as cenas de pausa e vitória); corrigido, e a seção de renderização de
+  `docs/ART_GUIDELINES.md` ganhou a correção do 19.1.
+
 ## 0.18.0 - pacote 19 (resolução 2× com HUD em câmera própria)
 
 - Resolução melhorada sem quebrar o jogo: o canvas volta a ser desenhado

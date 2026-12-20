@@ -301,13 +301,17 @@ export class GameScene extends Phaser.Scene {
       const heart = this.add
         .image(10 + i * 11, 9, 'heart-full')
         .setDisplaySize(8, 8)
-        .setScrollFactor(0)
+        // Sem `setScrollFactor(0)`: o HUD está na câmera própria, centrada
+        // (ver `setupHudCamera`) — com o fator padrão (1) ele renderiza em
+        // exatamente 2× a posição lógica e nunca se move. Com fator 0 e
+        // zoom 2 ele renderizaria em `2 × posição − (480, 270)`, fora da
+        // tela (pacote 19.1).
         .setDepth(HUD_DEPTH);
       this.hudLayer.add(heart);
       this.hearts.push(heart);
     }
-    this.fpsText = this.add.text(6, 18, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
-    this.dummyText = this.add.text(6, 29, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.fpsText = this.add.text(6, 18, '', hud).setDepth(HUD_DEPTH);
+    this.dummyText = this.add.text(6, 29, 'golpes: 0', hud).setDepth(HUD_DEPTH);
     this.hudLayer.add(this.fpsText);
     this.hudLayer.add(this.dummyText);
     this.applySettings();
@@ -317,7 +321,6 @@ export class GameScene extends Phaser.Scene {
     this.messageText = this.add
       .text(GAME_WIDTH / 2, 44, '', { ...hud, fontSize: '12px' })
       .setOrigin(0.5)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setAlpha(0);
     this.hudLayer.add(this.messageText);
@@ -501,7 +504,7 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.bossBar = [bg, this.bossBarFill, label];
     for (const part of this.bossBar) {
-      part.setScrollFactor(0).setDepth(HUD_DEPTH).setVisible(false);
+      part.setDepth(HUD_DEPTH).setVisible(false);
       this.hudLayer.add(part);
     }
   }
@@ -807,13 +810,11 @@ export class GameScene extends Phaser.Scene {
     const y = 22;
     const btn = this.add
       .rectangle(x, y, 28, 28, COLORS.button, 0.12)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
     const label = this.add
       .text(x, y, '||', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
       .setOrigin(0.5)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
     this.hudLayer.add(btn);
     this.hudLayer.add(label);
@@ -860,13 +861,11 @@ export class GameScene extends Phaser.Scene {
     const y = 22;
     const btn = this.add
       .rectangle(x, y, 28, 28, COLORS.button, 0.12)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
     const label = this.add
       .text(x, y, '[ ]', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
       .setOrigin(0.5)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
     this.hudLayer.add(btn);
     this.hudLayer.add(label);
@@ -881,13 +880,11 @@ export class GameScene extends Phaser.Scene {
   ): Array<Box | Phaser.GameObjects.Text> {
     const btn = this.add
       .rectangle(x, y, 44, 44, COLORS.button, 0.12)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
     const text = this.add
       .text(x, y, label, { fontFamily: 'monospace', fontSize: '20px', color: COLORS.text })
       .setOrigin(0.5)
-      .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
     this.hudLayer.add(btn);
     this.hudLayer.add(text);
