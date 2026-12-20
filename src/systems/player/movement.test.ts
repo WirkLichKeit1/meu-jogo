@@ -13,6 +13,7 @@ const cfg: MovementConfig = {
   acceleration: 1000,
   deceleration: 1000,
   jumpVelocity: -300,
+  doubleJumpVelocity: -300,
   coyoteMs: 100,
   jumpBufferMs: 100,
   jumpCutFactor: 0.5,
@@ -23,7 +24,13 @@ const cfg: MovementConfig = {
   maxAirDashes: 1,
 };
 
-const idle: MovementInput = { moveX: 0, jumpHeld: false, jumpPressed: false, dashPressed: false };
+const idle: MovementInput = {
+  moveX: 0,
+  jumpHeld: false,
+  jumpPressed: false,
+  doubleJumpUnlocked: false,
+  dashPressed: false,
+};
 const ground: Motion = { vx: 0, vy: 0, onGround: true };
 const air: Motion = { vx: 0, vy: 0, onGround: false };
 
@@ -92,6 +99,53 @@ describe('pulo', () => {
     const s: MovementState = { ...initialMovementState(), jumping: true };
     const r = step(s, { jumpHeld: true }, { ...air, vy: -300 });
     expect(r.vy).toBe(-300);
+  });
+});
+
+describe('pulo duplo', () => {
+  const unlocked = { doubleJumpUnlocked: true };
+  // Primeiro pulo no chão, depois o segundo no ar.
+  const jumped = () =>
+    step(initialMovementState(), { jumpPressed: true, jumpHeld: true }, ground).state;
+
+  it('pula uma segunda vez no ar quando desbloqueado', () => {
+    const r = step(jumped(), { ...unlocked, jumpPressed: true, jumpHeld: true }, air);
+    expect(r.vy).toBe(-300);
+    expect(r.state.doubleJumpUsed).toBe(true);
+  });
+
+  it('não pula uma segunda vez sem o desbloqueio', () => {
+    const r = step(jumped(), { jumpPressed: true, jumpHeld: true }, { ...air, vy: 100 });
+    expect(r.vy).toBe(100);
+  });
+
+  it('só permite um pulo duplo por salto', () => {
+    const s = step(jumped(), { ...unlocked, jumpPressed: true, jumpHeld: true }, air).state;
+    const r = step(s, { ...unlocked, jumpPressed: true, jumpHeld: true }, { ...air, vy: -100 });
+    expect(r.vy).toBe(-100);
+    expect(r.state.doubleJumpUsed).toBe(true);
+  });
+
+  it('pousar devolve o pulo duplo', () => {
+    const s = step(jumped(), { ...unlocked, jumpPressed: true, jumpHeld: true }, air).state;
+    expect(step(s, {}, ground).state.doubleJumpUsed).toBe(false);
+  });
+
+  it('o pulo normal no chão não gasta o pulo duplo', () => {
+    const r = step(
+      initialMovementState(),
+      { ...unlocked, jumpPressed: true, jumpHeld: true },
+      ground,
+    );
+    expect(r.vy).toBe(-300);
+    expect(r.state.doubleJumpUsed).toBe(false);
+  });
+
+  it('o coyote time não gasta o pulo duplo', () => {
+    const s = step(initialMovementState(), {}, ground).state;
+    const r = step(s, { ...unlocked, jumpPressed: true, jumpHeld: true }, air);
+    expect(r.vy).toBe(-300);
+    expect(r.state.doubleJumpUsed).toBe(false);
   });
 });
 

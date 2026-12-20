@@ -9,16 +9,24 @@ Lógica pura, sem Phaser, testada com Vitest. Valores em `src/data/player.ts`.
 - Coyote time: ainda é possível pular por `coyoteMs` depois de sair da plataforma.
 - Jump buffering: um pulo apertado até `jumpBufferMs` antes de pousar é executado ao pousar.
 
-| Parâmetro     | Valor inicial | Observação                |
-| ------------- | ------------- | ------------------------- |
-| maxSpeed      | 110 px/s      |                           |
-| acceleration  | 900 px/s²     |                           |
-| deceleration  | 1200 px/s²    |                           |
-| jumpVelocity  | -330 px/s     | com gravidade 900: ~60 px |
-| coyoteMs      | 90            |                           |
-| jumpBufferMs  | 110           |                           |
-| jumpCutFactor | 0.45          |                           |
-| airControl    | 0.85          |                           |
+| Parâmetro          | Valor inicial | Observação                            |
+| ------------------ | ------------- | ------------------------------------- |
+| maxSpeed           | 110 px/s      |                                       |
+| acceleration       | 900 px/s²     |                                       |
+| deceleration       | 1200 px/s²    |                                       |
+| jumpVelocity       | -330 px/s     | com gravidade 900: ~60 px             |
+| doubleJumpVelocity | -330 px/s     | segundo pulo no ar, uma vez por salto |
+| coyoteMs           | 90            |                                       |
+| jumpBufferMs       | 110           |                                       |
+| jumpCutFactor      | 0.45          |                                       |
+| airControl         | 0.85          |                                       |
+
+## Pulo duplo
+
+- Segundo pulo no ar, com o mesmo botão de pulo, uma vez por salto; tocar o chão devolve o pulo duplo.
+- Só funciona depois de desbloqueado: o item `A` do platô desbloqueia o pulo duplo.
+- O pulo normal no chão e o coyote time não gastam o pulo duplo.
+- O buraco largo (6 tiles, 96 px) só se atravessa com pulo + pulo duplo: um pulo só alcança ~79 px.
 
 ## Dash
 
@@ -27,7 +35,7 @@ Lógica pura, sem Phaser, testada com Vitest. Valores em `src/data/player.ts`.
 - Recarga (`dashCooldownMs`) contada a partir do início do dash.
 - No ar: `maxAirDashes` dashes por salto; tocar o chão devolve o dash.
 - Teclado: X ou Shift. Touch: botão `>>`.
-- **Temporário**: hoje o dash está sempre disponível. Depois vira habilidade desbloqueável.
+- Bloqueado no início: o dash é a recompensa por derrotar o chefe, para a próxima fase. Antes disso, o botão `>>` fica escondido.
 
 | Parâmetro      | Valor inicial | Observação       |
 | -------------- | ------------- | ---------------- |
@@ -107,16 +115,18 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
 | inimigo morto  | 110 ms | 80 ms, leve   | 12         |
 | jogador ferido | 90 ms  | 160 ms, forte | 8          |
 
-## Checkpoints e habilidades (pacote 10)
+## Checkpoints e habilidades (pacotes 10 e 17)
 
 - **Checkpoint** (`K` no mapa): ao encostar, fica verde, mostra "Checkpoint" e vira o ponto de
   retorno. Morrer ou cair num buraco leva ao último checkpoint ativo (ou ao início, se nenhum).
-- **Dash bloqueado no início.** O item `A` (losango amarelo) o desbloqueia: aparece o botão `>>`
-  e a mensagem "Dash desbloqueado!". Teclado: X ou Shift. Antes disso, o dash não funciona.
+- **Pulo duplo bloqueado no início.** O item `A` (losango amarelo) o desbloqueia: aparece a
+  mensagem "Pulo duplo desbloqueado! (aperte pulo no ar)". Antes disso, o segundo pulo não funciona.
+- **Dash bloqueado no início.** O dash é a recompensa por derrotar o chefe: aparece o botão `>>`
+  e a mensagem "Chefe derrotado! Dash desbloqueado!". Teclado: X ou Shift. Antes disso, o dash não funciona.
 - **Botões de ação:** sem o dash, ataque e pulo ficam lado a lado, na mesma altura. Ao
   desbloquear o dash, o ataque sobe e dash e pulo ficam lado a lado. O layout muda de novo
   quando surgirem mais botões.
-- **Porta de acesso:** o buraco largo (6 tiles) só se atravessa com pulo + dash. O item fica no
+- **Porta de acesso:** o buraco largo (6 tiles) só se atravessa com pulo + pulo duplo. O item fica no
   platô, antes dele.
 - O último checkpoint tocado vale, inclusive um anterior, se o jogador voltar (só um fica verde
   por vez). Decisão em aberto: manter assim, só avançar, ou ativar com um botão de interação.
@@ -134,7 +144,7 @@ Em `src/effects/Effects.ts`; valores em `src/data/effects.ts`; lógica pura em `
   golpeá-la de novo). Sem alavanca no mapa, a porta abre. Fora da luta, ou com o chefe já
   derrotado, a porta e a alavanca não mudam (regra em `src/systems/world/bossFight.ts`).
 - A câmera pula direto para o ponto de retorno em vez de deslizar.
-- Continuam valendo: dash desbloqueado, checkpoint ativo e inimigos comuns (que reaparecem sozinhos).
+- Continuam valendo: pulo duplo desbloqueado, checkpoint ativo e inimigos comuns (que reaparecem sozinhos). O dash só é desbloqueado ao derrotar o chefe, então morrer na luta não o desbloqueia.
 
 ## Chefe (provisório)
 
@@ -156,13 +166,12 @@ ao mesmo tempo.
 - **Fase 2** (a partir de 50% da vida): avisa mais rápido (0,48 s) e investe mais rápido.
 - 8 de vida (8 golpes), sem knockback e sem atordoamento. Dano da investida: 1 (você tem 5).
 - Se o jogador morrer na luta: ver "Morte e reinício" abaixo.
-- Derrotado: a porta sobe, mensagem "Chefe derrotado!" e ele não reaparece (nesta sessão).
-- Ainda sem recompensa: a fase de teste termina aqui (tela de conclusão é da Fase 7).
+- Derrotado: a porta sobe, mensagem "Chefe derrotado! Dash desbloqueado!" e ele não reaparece (nesta sessão).
+- Recompensa: o dash, para a próxima fase. A fase de teste termina aqui (tela de conclusão é da Fase 7).
 
-| Parâmetro                                                   | Fase 1              | Fase 2              |
-| ----------------------------------------------------------- | ------------------- | ------------------- |
-| espera                                                      | 600 ms              | 450 ms              |
-| aviso                                                       | 700 ms              | 480 ms              |
-| investida                                                   | 150 px/s por 600 ms | 200 px/s por 600 ms |
-| cansaço                                                     | 1200 ms             | 1200 ms             |
-| Próximo: interface mínima e sons (ver `VERTICAL_SLICE.md`). |
+| Parâmetro | Fase 1              | Fase 2              |
+| --------- | ------------------- | ------------------- |
+| espera    | 600 ms              | 450 ms              |
+| aviso     | 700 ms              | 480 ms              |
+| investida | 150 px/s por 600 ms | 200 px/s por 600 ms |
+| cansaço   | 1200 ms             | 1200 ms             |

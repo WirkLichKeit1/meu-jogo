@@ -15,7 +15,7 @@ export interface EnemySpawn {
 const ENEMY_SYMBOLS: Record<string, EnemyKind> = { W: 'walker', C: 'chaser', F: 'flyer' };
 
 export interface PickupSpawn {
-  kind: 'dash';
+  kind: 'dash' | 'doubleJump';
   at: Point;
 }
 
@@ -42,7 +42,7 @@ export interface LevelData {
 
 /**
  * Lê um mapa em texto. Legenda: `#` bloco, `.` vazio, `P` início do jogador,
- * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o dash, `G` entrada da arena do chefe, `B` chefe, `L` alavanca da porta. Linhas em branco são ignoradas.
+ * `W` patrulheiro, `C` perseguidor, `F` voador, `T` alvo de treino, `K` checkpoint, `A` item que desbloqueia o pulo duplo, `G` entrada da arena do chefe, `B` chefe, `L` alavanca da porta. Linhas em branco são ignoradas.
  */
 export function parseLevel(text: string, tileSize = 16): LevelData {
   const lines = text
@@ -94,7 +94,7 @@ export function parseLevel(text: string, tileSize = 16): LevelData {
           boss = point;
           break;
         case 'A':
-          pickups.push({ kind: 'dash', at: point });
+          pickups.push({ kind: 'doubleJump', at: point });
           break;
         default: {
           const kind = ENEMY_SYMBOLS[ch];

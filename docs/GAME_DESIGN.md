@@ -18,7 +18,8 @@ Jogo original, sem copiar nenhum dos dois.
 ## Vertical slice (primeiro marco)
 
 Uma área, personagem com animações, movimentação completa, controles touch,
-2 inimigos, combate, 1 chefe, 1 checkpoint, 1 habilidade desbloqueável, HUD e sons.
+2 inimigos, combate, 1 chefe, 1 checkpoint, 2 habilidades desbloqueáveis
+(pulo duplo no platô e dash como recompensa do chefe), HUD e sons.
 Aprovação: abrir no celular, jogar, derrotar o chefe, ganhar a habilidade, morrer,
 voltar ao checkpoint e continuar.
 

@@ -8,16 +8,16 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fase 1: Fundação
 
-| Item                       | Status  | Nota                                         |
-| -------------------------- | ------- | -------------------------------------------- |
-| Termux e Node.js           | feito   |                                              |
-| Projeto Vite + TypeScript  | feito   | TypeScript 6 (`tsc6`), ver arquitetura       |
-| Phaser                     | feito   | 4.3.0                                        |
-| Arquitetura inicial        | feito   |                                              |
-| Resolução e câmera         | parcial | 480x270 ok; câmera que segue o jogador falta |
-| Cenas                      | feito   | Boot, Menu, Game                             |
-| Carregamento de assets     | parcial | barra de progresso; ainda sem assets reais   |
-| Testar no navegador mobile | feito   |                                              |
+| Item                       | Status  | Nota                                       |
+| -------------------------- | ------- | ------------------------------------------ |
+| Termux e Node.js           | feito   |                                            |
+| Projeto Vite + TypeScript  | feito   | TypeScript 6 (`tsc6`), ver arquitetura     |
+| Phaser                     | feito   | 4.3.0                                      |
+| Arquitetura inicial        | feito   |                                            |
+| Resolução e câmera         | feito   | 480x270 ok; câmera ok (pacote 7)           |
+| Cenas                      | feito   | Boot, Menu, Game                           |
+| Carregamento de assets     | parcial | barra de progresso; ainda sem assets reais |
+| Testar no navegador mobile | feito   |                                            |
 
 ## Fase 2: Personagem e movimentação
 
@@ -27,33 +27,34 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 | Animações                     | pendente | depende do personagem                              |
 | Física e colisões             | feito    | chão e plataformas                                 |
 | Pulo                          | feito    | variável, coyote time, jump buffering              |
-| Dash                          | feito    | sempre disponível; vira habilidade depois          |
+| Pulo duplo                    | feito    | desbloqueável no platô (pacote 17)                 |
+| Dash                          | feito    | recompensa do chefe (pacote 17)                    |
 | Controles touch               | feito    | 5 botões + tela cheia                              |
 | Ajustes de movimentação       | parcial  | valores iniciais aprovados; refinar em fases reais |
-| Entrega: pequena fase jogável | pendente | hoje é uma cena de teste de uma tela               |
+| Entrega: pequena fase jogável | parcial  | fase de 120 colunas jogável; sem arte final        |
 
 ## Fase 3: Combate e inimigos
 
-| Item               | Status  | Nota                                               |
-| ------------------ | ------- | -------------------------------------------------- |
-| Sistema de vida    | feito   | invulnerabilidade e atordoamento                   |
-| Ataques            | parcial | golpe provisório; estilo de combate em aberto      |
-| Hitboxes           | feito   |                                                    |
-| Dano e knockback   | feito   |                                                    |
-| IA                 | parcial | patrulha simples                                   |
-| Três inimigos      | parcial | 1 de 3                                             |
-| Efeitos de combate | parcial | flash e piscar; faltam hitstop, tremor, partículas |
+| Item               | Status  | Nota                                          |
+| ------------------ | ------- | --------------------------------------------- |
+| Sistema de vida    | feito   | invulnerabilidade e atordoamento              |
+| Ataques            | parcial | golpe provisório; estilo de combate em aberto |
+| Hitboxes           | feito   |                                               |
+| Dano e knockback   | feito   |                                               |
+| IA                 | parcial | patrulha, perseguição e voo                   |
+| Três inimigos      | feito   | 3 de 3 (provisórios)                          |
+| Efeitos de combate | feito   | hitstop, tremor e partículas (pacote 9)       |
 
 ## Fase 4: Mundo e exploração
 
-| Item                           | Status   | Nota                                                                |
-| ------------------------------ | -------- | ------------------------------------------------------------------- |
-| Pipeline de mapas              | parcial  | formato em texto, parser validado, colisão por tiles                |
-| Três regiões                   | pendente | o slice pede só uma pequena área                                    |
-| Transições                     | pendente |                                                                     |
-| Segredos e atalhos             | pendente |                                                                     |
-| Checkpoints                    | parcial  | em memória; salvamento é da Fase 7                                  |
-| Portas e habilidades de acesso | parcial  | buraco largo exige o dash; porta da arena abre com alavanca (golpe) |
+| Item                           | Status   | Nota                                                   |
+| ------------------------------ | -------- | ------------------------------------------------------ |
+| Pipeline de mapas              | parcial  | formato em texto, parser validado, colisão por tiles   |
+| Três regiões                   | pendente | o slice pede só uma pequena área                       |
+| Transições                     | pendente |                                                        |
+| Segredos e atalhos             | pendente |                                                        |
+| Checkpoints                    | feito    | em memória; salvamento é da Fase 7                     |
+| Portas e habilidades de acesso | parcial  | buraco largo exige pulo duplo; porta abre com alavanca |
 
 ## Fase 7: Persistência e interface (parte da interface, adiantada para o slice)
 

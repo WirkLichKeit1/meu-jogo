@@ -49,7 +49,7 @@ export class GameScene extends Phaser.Scene {
   private abilities = initialAbilities();
   private checkpoints: { rect: Rect; box: Box; base: Point }[] = [];
   private activeCheckpoint: number | null = null;
-  private pickups: { kind: 'dash'; box: Box; collected: boolean }[] = [];
+  private pickups: { kind: 'dash' | 'doubleJump'; box: Box; collected: boolean }[] = [];
   private dashButton: Array<Box | Phaser.GameObjects.Text> = [];
   private attackButton: Array<Box | Phaser.GameObjects.Text> = [];
   private messageText!: Phaser.GameObjects.Text;
@@ -275,6 +275,7 @@ export class GameScene extends Phaser.Scene {
           moveX: (right ? 1 : 0) - (left ? 1 : 0),
           jumpHeld,
           jumpPressed,
+          doubleJumpUnlocked: this.abilities.doubleJump,
           dashPressed: dashPressed && this.abilities.dash,
         },
         { vx: body.velocity.x, vy: body.velocity.y, onGround: body.blocked.down },
@@ -514,10 +515,13 @@ export class GameScene extends Phaser.Scene {
     this.bossFight = 'defeated';
     this.endBossFightView();
     this.openDoor();
+    // Recompensa do chefe: o dash, para a próxima fase.
+    this.abilities = unlockAbility(this.abilities, 'dash');
+    this.layoutActionButtons();
     const { x, y } = this.boss!.box;
     this.fx.celebrate(x, y, COLORS.boss);
     this.fx.celebrate(x, y - 16, COLORS.pickup);
-    this.showMessage('Chefe derrotado!');
+    this.showMessage('Chefe derrotado! Dash desbloqueado!');
     this.time.delayedCall(300, () => playSound('victory'));
     this.time.delayedCall(2200, () => {
       if (!this.scene.isActive() || this.dying) return;
@@ -559,7 +563,11 @@ export class GameScene extends Phaser.Scene {
       this.layoutActionButtons();
       this.fx.celebrate(p.box.x, p.box.y, COLORS.pickup);
       playSound('pickup');
-      this.showMessage('Dash desbloqueado!  (botão >> ou tecla X)');
+      this.showMessage(
+        p.kind === 'doubleJump'
+          ? 'Pulo duplo desbloqueado! (aperte pulo no ar)'
+          : 'Dash desbloqueado!  (botão >> ou tecla X)',
+      );
     }
   }
 

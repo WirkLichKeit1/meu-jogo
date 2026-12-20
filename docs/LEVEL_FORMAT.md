@@ -31,4 +31,4 @@ no ar e oscila ao redor do ponto marcado.
 ## Referências para desenhar fases (valores atuais)
 
 - Altura máxima do pulo: ~60 px (3,75 tiles). Dash: ~48 px (3 tiles).
-- Buraco de 4 tiles: só pulando. Buraco de 6 tiles: pulo + dash.
+- Buraco de 4 tiles: só pulando. Buraco de 6 tiles: pulo + pulo duplo.

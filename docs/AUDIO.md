@@ -27,7 +27,7 @@ ainda não existem e dependem de decisões em aberto.
 | playerHit  | jogador leva dano                           |
 | death      | jogador fica sem vida                       |
 | checkpoint | checkpoint ativado                          |
-| pickup     | item do dash                                |
+| pickup     | item de habilidade (pulo duplo)             |
 | lever      | alavanca golpeada                           |
 | doorOpen   | porta da arena sobe                         |
 | doorClose  | porta da arena desce                        |

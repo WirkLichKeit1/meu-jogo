@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0 - pacote 17
+
+- Troca das habilidades: o item `A` do platô agora desbloqueia o **pulo duplo** (segundo pulo
+  no ar, uma vez por salto) e derrotar o chefe desbloqueia o **dash**, para a próxima fase.
+- Pulo duplo em lógica pura (`movement.ts`) com 6 testes novos; o buraco largo (6 tiles) agora
+  se atravessa com pulo + pulo duplo (um pulo só alcança ~79 px; com pulo duplo, ~137 px).
+- Correção do status do vertical slice e do roadmap: chefe, 3 inimigos, efeitos de combate,
+  câmera e checkpoints já estavam feitos e estavam marcados como pendentes/parciais.
+- Total de testes: 131 (125 + 6 do pulo duplo).
+
 ## 0.15.1 - pacote 15.1
 
 - Sons do chefe suavizados: o aviso virou um tom triangular grave e curto e a investida, um

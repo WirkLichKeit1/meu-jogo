@@ -5,11 +5,14 @@ import { initialAbilities, unlockAbility } from './abilities';
 describe('habilidades', () => {
   it('começam bloqueadas', () => {
     expect(initialAbilities().dash).toBe(false);
+    expect(initialAbilities().doubleJump).toBe(false);
   });
   it('desbloqueiam sem alterar o estado anterior', () => {
     const a = initialAbilities();
     expect(unlockAbility(a, 'dash').dash).toBe(true);
+    expect(unlockAbility(a, 'doubleJump').doubleJump).toBe(true);
     expect(a.dash).toBe(false);
+    expect(a.doubleJump).toBe(false);
   });
 });
 

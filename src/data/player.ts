@@ -6,6 +6,7 @@ export const PLAYER_MOVEMENT: MovementConfig = {
   acceleration: 900,
   deceleration: 1200,
   jumpVelocity: -330,
+  doubleJumpVelocity: -330,
   coyoteMs: 90,
   jumpBufferMs: 110,
   jumpCutFactor: 0.45,

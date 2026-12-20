@@ -23,7 +23,7 @@ describe('parseLevel', () => {
   it('lê checkpoints e itens de habilidade', () => {
     const lv = parseLevel('PKA\n###');
     expect(lv.checkpoints).toEqual([{ x: 24, y: 16 }]);
-    expect(lv.pickups).toEqual([{ kind: 'dash', at: { x: 40, y: 16 } }]);
+    expect(lv.pickups).toEqual([{ kind: 'doubleJump', at: { x: 40, y: 16 } }]);
   });
 
   it('lê a entrada da arena e o chefe', () => {
@@ -89,9 +89,9 @@ describe('level1.txt', () => {
     expect(lv.boss!.x).toBeGreaterThan(lv.gate!.x);
   });
 
-  it('tem checkpoints e o item do dash', () => {
+  it('tem checkpoints e o item do pulo duplo', () => {
     expect(lv.checkpoints.length).toBeGreaterThanOrEqual(2);
-    expect(lv.pickups.map((p) => p.kind)).toEqual(['dash']);
+    expect(lv.pickups.map((p) => p.kind)).toEqual(['doubleJump']);
   });
 
   it('é válido e tem chão, inimigos e alvo', () => {

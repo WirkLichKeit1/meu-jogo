@@ -5,6 +5,8 @@ export interface MovementConfig {
   acceleration: number;
   deceleration: number;
   jumpVelocity: number;
+  /** Velocidade vertical do segundo pulo no ar. */
+  doubleJumpVelocity: number;
   coyoteMs: number;
   jumpBufferMs: number;
   /** Multiplicador da velocidade vertical ao soltar o pulo (0 a 1). */
@@ -23,6 +25,8 @@ export interface MovementState {
   coyoteMs: number;
   bufferMs: number;
   jumping: boolean;
+  /** Verdadeiro depois do segundo pulo no ar, até tocar o chão. */
+  doubleJumpUsed: boolean;
   facing: 1 | -1;
   dashMs: number;
   dashCooldownMs: number;
@@ -35,6 +39,8 @@ export interface MovementInput {
   jumpHeld: boolean;
   /** Verdadeiro só no quadro em que o botão foi apertado. */
   jumpPressed: boolean;
+  /** Verdadeiro quando o pulo duplo já foi desbloqueado. */
+  doubleJumpUnlocked: boolean;
   dashPressed: boolean;
 }
 
@@ -56,6 +62,7 @@ export const initialMovementState = (): MovementState => ({
   coyoteMs: 0,
   bufferMs: 0,
   jumping: false,
+  doubleJumpUsed: false,
   facing: 1,
   dashMs: 0,
   dashCooldownMs: 0,
@@ -71,20 +78,42 @@ export function stepMovement(
   dtMs: number,
   cfg: MovementConfig,
 ): MovementResult {
-  let { coyoteMs, bufferMs, jumping, facing, dashMs, dashCooldownMs, dashDir, airDashesUsed } =
-    state;
+  let {
+    coyoteMs,
+    bufferMs,
+    jumping,
+    doubleJumpUsed,
+    facing,
+    dashMs,
+    dashCooldownMs,
+    dashDir,
+    airDashesUsed,
+  } = state;
   let { vx, vy } = motion;
 
   const pack = (ignoreGravity: boolean): MovementResult => ({
     vx,
     vy,
     ignoreGravity,
-    state: { coyoteMs, bufferMs, jumping, facing, dashMs, dashCooldownMs, dashDir, airDashesUsed },
+    state: {
+      coyoteMs,
+      bufferMs,
+      jumping,
+      doubleJumpUsed,
+      facing,
+      dashMs,
+      dashCooldownMs,
+      dashDir,
+      airDashesUsed,
+    },
   });
 
   if (input.moveX !== 0) facing = input.moveX > 0 ? 1 : -1;
   dashCooldownMs = Math.max(0, dashCooldownMs - dtMs);
-  if (motion.onGround) airDashesUsed = 0;
+  if (motion.onGround) {
+    airDashesUsed = 0;
+    doubleJumpUsed = false;
+  }
 
   if (dashMs > 0) {
     dashMs -= dtMs;
@@ -117,6 +146,18 @@ export function stepMovement(
     vy = cfg.jumpVelocity;
     bufferMs = 0;
     coyoteMs = 0;
+    jumping = true;
+  } else if (
+    input.jumpPressed &&
+    !motion.onGround &&
+    coyoteMs === 0 &&
+    input.doubleJumpUnlocked &&
+    !doubleJumpUsed
+  ) {
+    // Segundo pulo no ar: só uma vez por salto, e só depois do coyote time.
+    vy = cfg.doubleJumpVelocity;
+    bufferMs = 0;
+    doubleJumpUsed = true;
     jumping = true;
   }
 
