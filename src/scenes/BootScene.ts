@@ -9,6 +9,14 @@ export class BootScene extends Phaser.Scene {
     super(SCENES.boot);
   }
 
+  /** A câmera precisa estar pronta antes do `preload()`: a barra é criada
+   * lá, em coordenadas lógicas, e com o zoom 1 ela apareceria com 1/4 do
+   * tamanho no canto superior esquerdo (bug do pacote 18, quando o
+   * `setupLogicalCamera` só rodava no `create()`). */
+  init(): void {
+    setupLogicalCamera(this);
+  }
+
   preload(): void {
     const w = 200;
     const x = (GAME_WIDTH - w) / 2;
@@ -21,7 +29,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    setupLogicalCamera(this);
     generateArtTextures(this);
     this.scene.start(SCENES.menu);
   }

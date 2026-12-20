@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
-import { setupLogicalCamera } from '../core/Camera';
+import { setupHudCamera, setupLogicalCamera } from '../core/Camera';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
 import { playSound, unlockAudio } from '../audio/audio';
@@ -51,6 +51,16 @@ const FALL_MARGIN = 32;
 /** Cena de teste: fase em texto, câmera que segue o jogador, combate provisório. */
 export class GameScene extends Phaser.Scene {
   private level!: LevelData;
+  /**
+   * Camadas do pacote 19 (resolução 2× com HUD em câmera própria): tudo do
+   * mundo vai para `worldLayer` e tudo do HUD para `hudLayer`. A câmera
+   * principal ignora o `hudLayer` e a câmera do HUD ignora o `worldLayer` —
+   * sem isso, cada câmera desenharia o mundo e o HUD, e o mundo apareceria
+   * duas vezes. Um `Layer` ignorado esconde tudo que for adicionado a ele
+   * depois, inclusive objetos criados durante o jogo (partículas, porta).
+   */
+  private worldLayer!: Phaser.GameObjects.Layer;
+  private hudLayer!: Phaser.GameObjects.Layer;
   private abilities = initialAbilities();
   private checkpoints: { rect: Rect; box: Img; base: Point }[] = [];
   private activeCheckpoint: number | null = null;
@@ -140,16 +150,26 @@ export class GameScene extends Phaser.Scene {
     setupLogicalCamera(this);
     const level = parseLevel(level1Text);
     this.level = level;
-    this.fx = new Effects(this);
+    // Camadas e câmeras (pacote 19): a principal desenha o mundo com zoom 2
+    // e a do HUD desenha só o HUD, também com zoom 2 e sem rolar. A ordem
+    // importa: as camadas existem antes de qualquer objeto ser criado.
+    this.worldLayer = this.add.layer();
+    this.hudLayer = this.add.layer();
+    const hudCam = setupHudCamera(this);
+    this.cameras.main.ignore(this.hudLayer);
+    hudCam.ignore(this.worldLayer);
+    this.fx = new Effects(this, this.worldLayer);
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx);
     // Só o fundo fica aberto: cair num buraco faz o jogador voltar ao início.
     this.physics.world.setBoundsCollision(true, true, true, false);
 
     // Cenário vetorial (fundo com paralaxe e chão com grama, terra e pedras).
     if (settings.vectorArt) {
-      createBackground(this, level.widthPx);
+      createBackground(this, level.widthPx).forEach((g) => this.worldLayer.add(g));
       if (level.gate && level.boss) {
-        createArenaBackground(this, level.gate.x - 24, level.widthPx - (level.gate.x - 24));
+        this.worldLayer.add(
+          createArenaBackground(this, level.gate.x - 24, level.widthPx - (level.gate.x - 24)),
+        );
       }
     }
 
@@ -163,10 +183,13 @@ export class GameScene extends Phaser.Scene {
       );
       // Com arte vetorial, o chão desenhado cobre o retângulo da física.
       block.setVisible(!settings.vectorArt);
+      this.worldLayer.add(block);
       this.physics.add.existing(block, true);
       return block;
     });
-    if (settings.vectorArt) createGround(this, mergeSolidRuns(level.solid, level.tileSize));
+    if (settings.vectorArt) {
+      this.worldLayer.add(createGround(this, mergeSolidRuns(level.solid, level.tileSize)));
+    }
 
     if (level.dummy) {
       const { x, y } = level.dummy;
@@ -177,26 +200,41 @@ export class GameScene extends Phaser.Scene {
         height: DUMMY_SIZE.height,
       };
       this.dummy = this.add.image(x, y - DUMMY_SIZE.height / 2, 'dummy').setDisplaySize(16, 32);
+      this.worldLayer.add(this.dummy);
     }
 
     if (level.gate && level.boss && !settings.vectorArt) {
       const left = level.gate.x - 24;
-      this.add
-        .rectangle(left + (level.widthPx - left) / 2, 120, level.widthPx - left, 240, COLORS.arena)
-        .setDepth(-10);
+      this.worldLayer.add(
+        this.add
+          .rectangle(
+            left + (level.widthPx - left) / 2,
+            120,
+            level.widthPx - left,
+            240,
+            COLORS.arena,
+          )
+          .setDepth(-10),
+      );
     }
     this.enemies = level.enemies.map((spawn) => this.spawnEnemy(spawn));
     if (level.boss) {
       this.boss = new Boss(this, level.boss, () => this.player.x);
+      this.boss.addToLayer(this.worldLayer);
       this.enemies.push(this.boss);
     }
-    this.checkpoints = level.checkpoints.map((base) => ({
-      base,
-      rect: { x: base.x - 12, y: base.y - 32, width: 24, height: 32 },
-      box: this.add.image(base.x, base.y - 14, 'checkpoint-off').setDisplaySize(12, 32),
-    }));
+    this.checkpoints = level.checkpoints.map((base) => {
+      const box = this.add.image(base.x, base.y - 14, 'checkpoint-off').setDisplaySize(12, 32);
+      this.worldLayer.add(box);
+      return {
+        base,
+        rect: { x: base.x - 12, y: base.y - 32, width: 24, height: 32 },
+        box,
+      };
+    });
     this.pickups = level.pickups.map((p) => {
       const box = this.add.image(p.at.x, p.at.y - 10, `pickup-${p.kind}`).setDisplaySize(16, 16);
+      this.worldLayer.add(box);
       // O `setDisplaySize` deixa a escala em 0,25 (textura de 64×64): o
       // tween anima a partir dessa escala base, não de 1 — `scale: 1.3`
       // absoluto faria o item pulsar até 1,3 × 64 ≈ 83 px (bug do 18).
@@ -234,6 +272,10 @@ export class GameScene extends Phaser.Scene {
       .setDepth(9)
       .setVisible(settings.vectorArt);
     this.hitboxView = this.add.rectangle(0, 0, 1, 1, COLORS.hitbox, 0.35).setVisible(false);
+    this.worldLayer.add(this.player);
+    this.worldLayer.add(this.playerVisual);
+    this.worldLayer.add(this.playerGlow);
+    this.worldLayer.add(this.hitboxView);
 
     this.physics.add.existing(this.player);
     this.body2().setCollideWorldBounds(true);
@@ -256,16 +298,18 @@ export class GameScene extends Phaser.Scene {
 
     const hud = { fontFamily: 'monospace', fontSize: '10px', color: COLORS.text };
     for (let i = 0; i < PLAYER_HEALTH.maxHp; i += 1) {
-      this.hearts.push(
-        this.add
-          .image(10 + i * 11, 9, 'heart-full')
-          .setDisplaySize(8, 8)
-          .setScrollFactor(0)
-          .setDepth(HUD_DEPTH),
-      );
+      const heart = this.add
+        .image(10 + i * 11, 9, 'heart-full')
+        .setDisplaySize(8, 8)
+        .setScrollFactor(0)
+        .setDepth(HUD_DEPTH);
+      this.hudLayer.add(heart);
+      this.hearts.push(heart);
     }
     this.fpsText = this.add.text(6, 18, '', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
     this.dummyText = this.add.text(6, 29, 'golpes: 0', hud).setScrollFactor(0).setDepth(HUD_DEPTH);
+    this.hudLayer.add(this.fpsText);
+    this.hudLayer.add(this.dummyText);
     this.applySettings();
     this.setupPause();
     this.createBossBar();
@@ -276,6 +320,7 @@ export class GameScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setAlpha(0);
+    this.hudLayer.add(this.messageText);
   }
 
   update(_time: number, delta: number): void {
@@ -455,7 +500,10 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.bossBar = [bg, this.bossBarFill, label];
-    for (const part of this.bossBar) part.setScrollFactor(0).setDepth(HUD_DEPTH).setVisible(false);
+    for (const part of this.bossBar) {
+      part.setScrollFactor(0).setDepth(HUD_DEPTH).setVisible(false);
+      this.hudLayer.add(part);
+    }
   }
 
   private updateBossFight(): void {
@@ -489,11 +537,13 @@ export class GameScene extends Phaser.Scene {
     if (!gate || this.gateWall) return;
     const x = gate.x - 16;
     const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground).setVisible(false);
+    this.worldLayer.add(wall);
     this.physics.add.existing(wall, true);
     const door = this.add
       .image(x, gate.y - DOOR_HEIGHT, 'door')
       .setDisplaySize(16, DOOR_HEIGHT)
       .setOrigin(0.5, 0);
+    this.worldLayer.add(door);
     // A escala base é 0,25 (textura de 64×320): `setScale(1, …)` aqui
     // anularia o `setDisplaySize` e a porta nasceria com 64×320 (bug do
     // 18 — o mundo só tem 272 px de altura). Abrir/fechar animam o
@@ -535,7 +585,7 @@ export class GameScene extends Phaser.Scene {
   private createLever(): void {
     const at = this.level.lever;
     if (!at) return;
-    this.add.rectangle(at.x, at.y - 2, 12, 4, COLORS.checkpointOff);
+    const base = this.add.rectangle(at.x, at.y - 2, 12, 4, COLORS.checkpointOff);
     const handle = this.add
       .rectangle(at.x, at.y - 4, 3, 16, COLORS.door)
       .setOrigin(0.5, 1)
@@ -547,6 +597,9 @@ export class GameScene extends Phaser.Scene {
         color: COLORS.text,
       })
       .setOrigin(0.5);
+    this.worldLayer.add(base);
+    this.worldLayer.add(handle);
+    this.worldLayer.add(hint);
     this.lever = {
       rect: { x: at.x - 8, y: at.y - 22, width: 16, height: 22 },
       handle,
@@ -656,18 +709,26 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnEnemy(spawn: EnemySpawn): Enemy {
+    let enemy: Enemy;
     switch (spawn.kind) {
       case 'walker':
-        return new Walker(this, spawn.at);
+        enemy = new Walker(this, spawn.at);
+        break;
       case 'chaser':
-        return new Chaser(this, spawn.at, () => ({
+        enemy = new Chaser(this, spawn.at, () => ({
           x: this.player.x,
           y: this.player.y,
           grounded: this.body2().blocked.down,
         }));
+        break;
       case 'flyer':
-        return new Flyer(this, spawn.at);
+        enemy = new Flyer(this, spawn.at);
+        break;
+      default:
+        throw new Error(`Tipo de inimigo desconhecido: ${String(spawn.kind)}`);
     }
+    enemy.addToLayer(this.worldLayer);
+    return enemy;
   }
 
   private respawnPlayer(resetHealth = false): void {
@@ -685,7 +746,9 @@ export class GameScene extends Phaser.Scene {
     cam.setDeadzone(28, 16);
   }
 
-  /** Sem vida: a tela escurece, o jogo congela e tudo reinicia no escuro. */
+  /** Sem vida: a tela escurece, o jogo congela e tudo reinicia no escuro.
+   * O `fadeOut` é só da câmera principal: o HUD (câmera própria, pacote 19)
+   * continua visível durante a morte, como os corações cheios no respawn. */
   private beginDeath(): void {
     if (this.dying) return;
     this.dying = true;
@@ -747,11 +810,13 @@ export class GameScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
-    this.add
+    const label = this.add
       .text(x, y, '||', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
+    this.hudLayer.add(btn);
+    this.hudLayer.add(label);
     btn.on('pointerup', () => this.openPause());
   }
 
@@ -798,11 +863,13 @@ export class GameScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
-    this.add
+    const label = this.add
       .text(x, y, '[ ]', { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
+    this.hudLayer.add(btn);
+    this.hudLayer.add(label);
     btn.on('pointerup', () => toggleFullscreen(this.scale));
   }
 
@@ -822,6 +889,8 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH);
+    this.hudLayer.add(btn);
+    this.hudLayer.add(text);
     const set = (pressed: boolean) => () => {
       if (key === 'dash') {
         if (pressed) this.dashQueued = true;

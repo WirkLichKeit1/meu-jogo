@@ -13,10 +13,18 @@ import {
 /** Pausa no acerto, tremor de tela e explosões de partículas (retângulos com tween). */
 export class Effects {
   private readonly scene: Phaser.Scene;
+  private readonly layer?: Phaser.GameObjects.Layer;
   private hitstop: Hitstop = initialHitstop();
 
-  constructor(scene: Phaser.Scene) {
+  /**
+   * `layer` é a camada do mundo: as partículas são criadas durante o jogo
+   * e precisam estar nela para a câmera do HUD não as desenhar (pacote 19).
+   * Sem a camada, a partícula é desenhada pelas duas câmeras — a do HUD a
+   * mostraria parada no canto superior esquerdo.
+   */
+  constructor(scene: Phaser.Scene, layer?: Phaser.GameObjects.Layer) {
     this.scene = scene;
+    this.layer = layer;
   }
 
   /** Verdadeiro durante a pausa do acerto: a cena deve pular a lógica do quadro. */
@@ -64,6 +72,7 @@ export class Effects {
     if (!settings.effects) return;
     for (const t of burstTargets(count, distance)) {
       const p = this.scene.add.rectangle(x, y, 3, 3, color);
+      this.layer?.add(p);
       this.scene.tweens.add({
         targets: p,
         x: x + t.dx,

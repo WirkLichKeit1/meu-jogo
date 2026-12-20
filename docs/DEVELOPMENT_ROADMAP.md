@@ -8,16 +8,16 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fase 1: Fundação
 
-| Item                       | Status  | Nota                                       |
-| -------------------------- | ------- | ------------------------------------------ |
-| Termux e Node.js           | feito   |                                            |
-| Projeto Vite + TypeScript  | feito   | TypeScript 6 (`tsc6`), ver arquitetura     |
-| Phaser                     | feito   | 4.3.0                                      |
-| Arquitetura inicial        | feito   |                                            |
-| Resolução e câmera         | feito   | 480x270 ok; câmera ok (pacote 7)           |
-| Cenas                      | feito   | Boot, Menu, Game                           |
-| Carregamento de assets     | parcial | barra de progresso; ainda sem assets reais |
-| Testar no navegador mobile | feito   |                                            |
+| Item                       | Status  | Nota                                                                                                         |
+| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| Termux e Node.js           | feito   |                                                                                                              |
+| Projeto Vite + TypeScript  | feito   | TypeScript 6 (`tsc6`), ver arquitetura                                                                       |
+| Phaser                     | feito   | 4.3.0                                                                                                        |
+| Arquitetura inicial        | feito   |                                                                                                              |
+| Resolução e câmera         | feito   | 480x270 lógicos, renderização 960x540 (2×, pacote 19); câmera com zoom 2 e HUD em câmera própria (pacote 19) |
+| Cenas                      | feito   | Boot, Menu, Game                                                                                             |
+| Carregamento de assets     | parcial | barra de progresso; ainda sem assets reais                                                                   |
+| Testar no navegador mobile | feito   |                                                                                                              |
 
 ## Fase 2: Personagem e movimentação
 
@@ -58,15 +58,15 @@ da movimentação ficou pronta primeiro e o personagem/animações dependem de d
 
 ## Fase 7: Persistência e interface (parte da interface, adiantada para o slice)
 
-| Item              | Status   | Nota                                                   |
-| ----------------- | -------- | ------------------------------------------------------ |
-| Menu principal    | feito    | provisório (pacote 14)                                 |
-| Menu de pausa     | feito    | botão, ESC e pausa automática ao perder o foco         |
-| HUD               | parcial  | corações; falta o resto conforme os sistemas crescerem |
-| Configurações     | parcial  | efeitos e info de teste, só em memória                 |
-| Tela de morte     | feito    | tela preta com reinício (sem tela própria)             |
-| Tela de conclusão | feito    | provisória                                             |
-| Persistência      | pendente | salvamento (IndexedDB), checkpoints e opções salvos    |
+| Item              | Status   | Nota                                                                                                        |
+| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| Menu principal    | feito    | provisório (pacote 14)                                                                                      |
+| Menu de pausa     | feito    | botão, ESC e pausa automática ao perder o foco                                                              |
+| HUD               | parcial  | corações, FPS, golpes, barra do chefe, mensagens, botões de toque/pausa/tela cheia; falta a interface final |
+| Configurações     | parcial  | efeitos e info de teste, só em memória                                                                      |
+| Tela de morte     | feito    | tela preta com reinício (sem tela própria)                                                                  |
+| Tela de conclusão | feito    | provisória                                                                                                  |
+| Persistência      | pendente | salvamento (IndexedDB), checkpoints e opções salvos                                                         |
 
 ## Fases 5, 6 e 8
 

@@ -93,6 +93,16 @@ export abstract class Enemy {
     return this.health.hp / this.health.maxHp;
   }
 
+  /**
+   * Coloca o corpo e o visual na camada do mundo (pacote 19): sem isso, a
+   * câmera do HUD desenharia o inimigo uma segunda vez, parado no canto
+   * superior esquerdo. A física não muda — a camada só organiza o desenho.
+   */
+  addToLayer(layer: Phaser.GameObjects.Layer): void {
+    layer.add(this.box);
+    layer.add(this.visual);
+  }
+
   update(deltaMs: number): void {
     this.health = tickHealth(this.health, deltaMs);
     if (!this.alive || this.health.stunMs > 0) {

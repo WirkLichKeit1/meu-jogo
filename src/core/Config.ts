@@ -3,19 +3,27 @@ export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
 
 /**
- * Escala de renderização: 1. O pacote 18 tentou 2× (canvas 960×540 com
- * câmera em zoom 2) para deixar o vetorial mais nítido, mas o zoom da
- * câmera principal quebrou o HUD — que usa `setScrollFactor(0)` e, no
- * Phaser 4, continua sendo ampliado e girado junto com a câmera; a
- * documentação oficial recomenda uma segunda câmera só para o HUD quando a
- * câmera principal tem zoom. Em vez de refazer todo o HUD numa segunda
- * câmera, o experimento foi revertido no pacote 18.5: o jogo volta a ser
- * desenhado em 480×270, com o HUD exatamente como era antes do pacote 18
- * (testado e aprovado no pacote 17.1). A arte vetorial continua — as
- * texturas são geradas em 4×, então o detalhe se mantém — e o navegador
- * amplia o canvas no modo FIT, como sempre fez.
+ * Escala de renderização: 2. O canvas é desenhado com este múltiplo do
+ * tamanho lógico (960×540) e reduzido pelo navegador (modo FIT).
+ *
+ * Por que 2×, pesquisado no pacote 19 (guias oficiais do Phaser 4):
+ * o Phaser 4 não tem opção de `resolution`, e a recomendação oficial para
+ * imagem nítida em tela de alta densidade é "game size maior que o tamanho
+ * do canvas na página, com o modo FIT" — o navegador reduz o canvas, e
+ * cada pixel lógico é desenhado com mais de um pixel de tela. O `zoom` do
+ * Scale Manager não serve aqui: ele só vale no modo NONE e o FIT o ignora.
+ * O pacote 18 já tinha tentado o 2×, mas com o HUD na câmera principal —
+ * e no Phaser 4 um objeto com `setScrollFactor(0)` não rola com a câmera,
+ * mas continua sendo ampliado e girado junto com ela. A solução do pacote
+ * 19 é a que a documentação recomenda: segunda câmera só para o HUD
+ * (`setupHudCamera` em `src/core/Camera.ts`), com o mundo e o HUD em
+ * `Layer`s separados (`worldLayer`/`hudLayer` na `GameScene`) e cada
+ * câmera ignorando a camada do outro (`ignore`). O HUD continua nas
+ * coordenadas lógicas (480×270) e a física, as hitboxes e o mapa não
+ * mudam. O pacote 18.5 tinha revertido para 1× por falta dessa separação;
+ * com ela, o 2× volta sem quebrar o HUD.
  */
-export const RENDER_SCALE = 1;
+export const RENDER_SCALE = 2;
 export const RENDER_WIDTH = GAME_WIDTH * RENDER_SCALE;
 export const RENDER_HEIGHT = GAME_HEIGHT * RENDER_SCALE;
 

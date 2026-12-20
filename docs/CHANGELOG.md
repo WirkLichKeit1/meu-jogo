@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.18.0 - pacote 19 (resolução 2× com HUD em câmera própria)
+
+- Resolução melhorada sem quebrar o jogo: o canvas volta a ser desenhado
+  em 960×540 (`RENDER_SCALE = 2`), com o navegador reduzindo no modo FIT.
+  Pesquisado nos guias oficiais do Phaser 4 antes de aplicar: o Phaser 4
+  não tem opção de `resolution`, e a recomendação oficial para imagem
+  nítida é "tamanho de jogo maior que o canvas na página, com FIT"; o
+  `zoom` do Scale Manager não serve, porque só vale no modo NONE e o FIT
+  o ignora. A física, as hitboxes, o mapa e o HUD continuam nas unidades
+  lógicas (480×270); só a imagem é mais nítida.
+- O HUD agora tem câmera própria (`setupHudCamera` em `src/core/Camera.ts`),
+  como a documentação recomenda: no Phaser 4, `setScrollFactor(0)` não
+  rola com a câmera, mas continua sendo ampliado e girado junto com ela —
+  foi isso que quebrou o HUD no pacote 18. A câmera do HUD tem o mesmo
+  zoom 2 e não rola, não segue, não treme e não escurece na morte, então
+  nenhuma posição ou fonte do HUD precisou mudar.
+- Mundo e HUD em `Layer`s separados (`worldLayer`/`hudLayer` na
+  `GameScene`), com cada câmera ignorando a camada do outro
+  (`Camera.ignore` aceita `Layer` e esconde tudo que for adicionado a ela
+  depois, inclusive objetos criados durante o jogo: partículas, porta,
+  inimigos). Sem o `ignore`, cada câmera desenharia o mundo e o HUD.
+- Correção da barra de carregamento do `BootScene`: com o canvas em
+  960×540 ela aparecia com 1/4 do tamanho no canto superior esquerdo
+  durante o `preload()`; agora a câmera lógica é configurada no `init()`,
+  antes do `preload()`.
+
 ## 0.17.6 - pacote 18.6 (jogador visível no cenário escuro)
 
 - Correção do jogador que sumia no cenário escuro e atrás dos botões de

@@ -76,25 +76,35 @@ dano, dash, ataque, ar (pulo/queda), corrida, parado.
 
 ## Renderização
 
-O Phaser 4 não tem opção de resolução: o jogo desenha em 480×270 e o
-navegador amplia no modo FIT.
+O Phaser 4 não tem opção de resolução. A recomendação oficial para imagem
+nítida em tela de alta densidade é usar um tamanho de jogo maior que o
+tamanho do canvas na página, com o modo FIT — o navegador reduz o canvas
+e cada pixel lógico é desenhado com mais de um pixel de tela. O `zoom` do
+Scale Manager não serve aqui: ele só vale no modo NONE e o FIT o ignora.
 
-O pacote 18 tentou alta resolução (canvas 960×540, `RENDER_SCALE = 2`, com
-cada câmera em zoom 2), mas o zoom da câmera principal quebrou o HUD: no
-Phaser 4, um objeto com `setScrollFactor(0)` não rola com a câmera, mas
-continua sendo ampliado e girado junto com ela, e a documentação oficial
-recomenda uma segunda câmera só para o HUD quando a câmera principal tem
-zoom. O pacote 18.5 reverteu o experimento (`RENDER_SCALE = 1`): o jogo
-volta a ser desenhado em 480×270, com o HUD exatamente como era antes do
-pacote 18. A arte vetorial continua — as texturas são geradas em 4×, então
-o detalhe se mantém. O `pixelArt` continua desligado no `Game.ts`, porque
-o vetorial precisa de antisserrilhamento, e o CSS usa
-`image-rendering: auto` (o `pixelated` era para pixel art e serrava o
-texto do HUD e as linhas vetoriais).
+Por isso o jogo é desenhado em 960×540 (`RENDER_SCALE = 2` em
+`src/core/Config.ts`, pacote 19) e cada câmera usa zoom 2
+(`src/core/Camera.ts`), mostrando os mesmos 480×270 lógicos. A física, as
+hitboxes, o mapa e o HUD continuam nas unidades lógicas; só a imagem é
+mais nítida. O `pixelArt` continua desligado no `Game.ts`, porque o
+vetorial precisa de antisserrilhamento, e o CSS usa `image-rendering:
+auto` (o `pixelated` era para pixel art e serrava o texto do HUD e as
+linhas vetoriais).
 
-Se a alta resolução voltar um dia, o HUD precisa de uma segunda câmera
-própria, com os objetos do HUD num `Layer` e coordenadas de renderização
-— não basta subir o zoom da câmera principal.
+O pacote 18 já tinha tentado o 2×, mas com o HUD na câmera principal — e
+no Phaser 4 um objeto com `setScrollFactor(0)` não rola com a câmera, mas
+continua sendo ampliado e girado junto com ela, então o zoom, o tremor e o
+escurecimento da morte afetavam o HUD. O pacote 18.5 reverteu para 1× por
+falta dessa separação. O pacote 19 faz a separação que a documentação
+recomenda: uma segunda câmera só para o HUD (`setupHudCamera`), com o
+mundo e o HUD em `Layer`s separados (`worldLayer`/`hudLayer` na
+`GameScene`) e cada câmera ignorando a camada do outro (`Camera.ignore`
+aceita `Layer` e esconde tudo que for adicionado a ela depois, inclusive
+objetos criados durante o jogo, como as partículas e a porta). A câmera do
+HUD tem o mesmo zoom 2 e não rola, então o HUD continua nas coordenadas
+lógicas (480×270) e nenhuma posição ou fonte precisou mudar. A barra de
+carregamento do `BootScene` usa a câmera lógica desde o `init()`, senão
+ela apareceria com 1/4 do tamanho durante o `preload()`.
 
 ## Como a arte é gerada
 
@@ -119,7 +129,9 @@ fase (menu) ou de "Jogar de novo". Os itens pequenos (checkpoint, item,
 porta, alvo e corações) usam as texturas vetoriais nos dois modos.
 
 Se o FPS cair no aparelho, medir de novo antes de mexer na resolução —
-a renderização já está em 1× desde o pacote 18.5.
+a renderização está em 2× desde o pacote 19, e baixar para 1× é só mudar
+o `RENDER_SCALE` (a lógica não muda, mas o HUD voltaria para a câmera
+principal, então a câmera do HUD também teria que sair).
 
 ## Como adicionar um quadro novo
 
