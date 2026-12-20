@@ -14,9 +14,9 @@ import { GAME_HEIGHT, GAME_WIDTH, RENDER_HEIGHT, RENDER_SCALE, RENDER_WIDTH } fr
  * o mundo de (240, 135) a (720, 405) — foi o menu cortado do pacote 18.3.
  */
 export function setupLogicalCamera(scene: Phaser.Scene): void {
-  const cam = scene.cameras.main;
-  cam.setZoom(RENDER_SCALE);
-  cam.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+    const cam = scene.cameras.main;
+    cam.setZoom(RENDER_SCALE);
+    cam.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
 }
 
 /**
@@ -52,12 +52,12 @@ export function setupLogicalCamera(scene: Phaser.Scene): void {
  * delas parada no canto superior esquerdo.
  */
 export function setupHudCamera(scene: Phaser.Scene): Phaser.Cameras.Scene2D.Camera {
-  const hudCam = scene.cameras.add(0, 0, RENDER_WIDTH, RENDER_HEIGHT);
-  hudCam.setName('hud');
-  hudCam.setZoom(RENDER_SCALE);
-  // Mesmo `centerOn` da câmera principal: sem ele o scroll fica (0, 0) e
-  // o HUD renderiza deslocado (ver o comentário acima). Esta câmera nunca
-  // segue nada, então o scroll fica sempre em (-240, -135) e o HUD fixo.
-  hudCam.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
-  return hudCam;
+    const hudCam = scene.cameras.add(0, 0, RENDER_WIDTH, RENDER_HEIGHT);
+    hudCam.setName('hud');
+    hudCam.setZoom(RENDER_SCALE);
+    // Mesmo `centerOn` da câmera principal: sem ele o scroll fica (0, 0) e
+    // o HUD renderiza deslocado (ver o comentário acima). Esta câmera nunca
+    // segue nada, então o scroll fica sempre em (-240, -135) e o HUD fixo.
+    hudCam.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+    return hudCam;
 }

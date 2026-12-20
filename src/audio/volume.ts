@@ -6,4 +6,4 @@ export const nextVolumeIndex = (i: number): number => (i + 1) % VOLUME_LEVELS.le
 
 /** Ganho (0 a 1) de um nível; índices inválidos ficam presos aos limites. */
 export const volumeGain = (i: number): number =>
-  VOLUME_LEVELS[Math.min(Math.max(Math.trunc(i), 0), VOLUME_LEVELS.length - 1)];
+    VOLUME_LEVELS[Math.min(Math.max(Math.trunc(i), 0), VOLUME_LEVELS.length - 1)];
