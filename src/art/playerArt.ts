@@ -97,10 +97,12 @@ export function drawPlayerFrame(
   const top = 2 + bob;
   const base = 21 + bob;
 
-  // Brilho da lanterna (atrás de tudo, para não cobrir o corpo).
+  // Brilho da lanterna (atrás de tudo, para não cobrir o corpo). Maior e
+  // mais forte que no 18: o jogador é pequeno e escuro, e sumia no cenário
+  // e atrás dos botões de toque — a luz âmbar é o que faz ele se ler.
   if (frame !== 'dash') {
-    g.fillStyle(PALETTE.lanternGlow, 0.18);
-    g.fillCircle(x(11.5 + lanternSwing * 0.4), y(13), r(4));
+    g.fillStyle(PALETTE.lanternGlow, 0.28);
+    g.fillCircle(x(11.5 + lanternSwing * 0.4), y(13), r(6));
   }
 
   // Capa de trás (mais escura, deslocada pelo balanço).
@@ -169,12 +171,13 @@ export function drawPlayerFrame(
     g.lineTo(x(cx + 1.4), y(top + 4));
     g.strokePath();
   } else {
+    // Olhos âmbar grandes (raio 1,0): num corpo de 14 px, olho pequeno some.
     g.fillStyle(PALETTE.eye);
-    g.fillCircle(x(cx + 0.2), y(top + 3.6), r(0.7));
-    g.fillCircle(x(cx + 1.8), y(top + 3.6), r(0.7));
+    g.fillCircle(x(cx + 0.2), y(top + 3.6), r(1.0));
+    g.fillCircle(x(cx + 1.8), y(top + 3.6), r(1.0));
     g.fillStyle(0xffffff, 0.9);
-    g.fillCircle(x(cx + 0.4), y(top + 3.3), r(0.25));
-    g.fillCircle(x(cx + 2), y(top + 3.3), r(0.25));
+    g.fillCircle(x(cx + 0.4), y(top + 3.3), r(0.3));
+    g.fillCircle(x(cx + 2), y(top + 3.3), r(0.3));
   }
 
   // Lanterna na mão da frente.

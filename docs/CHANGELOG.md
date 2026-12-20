@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.17.6 - pacote 18.6 (jogador visível no cenário escuro)
+
+- Correção do jogador que sumia no cenário escuro e atrás dos botões de
+  toque (confirmado no vídeo do playtest do 18.5): a silhueta escura de
+  14×22 se perdia no chão e no céu escuros. Sem mudar a hitbox nem a
+  paleta, o jogador ganhou leitura pela luz: brilho da lanterna maior e
+  mais forte no desenho, olhos âmbar maiores (raio 1,0) e um brilho suave
+  da lanterna ao redor dele (textura `player-glow`, 40 px, âmbar, abaixo
+  do corpo, profundidade 9), que acompanha o jogador e pisca junto com
+  ele quando invulnerável. Os botões de toque, pausa e tela cheia ficaram
+  mais transparentes (0,12 em vez de 0,18; 0,3 quando pressionado), para o
+  jogador aparecer através deles.
+- Sobre o jogo borrado: esperado — o canvas é 480×270 e o navegador amplia
+  no modo FIT. A volta da alta resolução (canvas 960×540 com câmera em
+  zoom 2) quebraria o HUD de novo; o caminho correto, se for o caso, é uma
+  segunda câmera só para o HUD (ver `docs/ART_GUIDELINES.md`).
+
 ## 0.17.5 - pacote 18.5 (correção do HUD, da porta, do item e da paleta)
 
 - Correção do HUD todo errado: o pacote 18 desenhou o canvas em 960×540

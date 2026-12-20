@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { PALETTE } from './palette';
 import { drawPlayerFrame, PLAYER_FRAMES } from './playerArt';
 import { drawBossFrame, drawChaserFrame, drawFlyerFrame, drawWalkerFrame } from './enemyArt';
 import { drawCheckpointFrame, drawDoorFrame, drawDummyFrame, drawPickupFrame } from './sceneryArt';
@@ -72,6 +73,24 @@ export function generateArtTextures(scene: Phaser.Scene): void {
   make('pickup-dash', 16, 16, (gr) => drawPickupFrame(gr, TEXTURE_SCALE));
   make('door', 16, 80, (gr) => drawDoorFrame(gr, TEXTURE_SCALE));
   make('dummy', 16, 32, (gr) => drawDummyFrame(gr, TEXTURE_SCALE));
+  // Brilho da lanterna ao redor do jogador: círculos concêntricos âmbar,
+  // do mais fraco (fora) ao mais forte (dentro). É o que faz o jogador se
+  // ler no cenário escuro e atrás dos botões de toque (pacote 18.6).
+  make('player-glow', 40, 40, (gr) => {
+    const cx = 20 * TEXTURE_SCALE;
+    const cy = 20 * TEXTURE_SCALE;
+    const rings: Array<[number, number]> = [
+      [20, 0.03],
+      [16, 0.05],
+      [12, 0.08],
+      [8, 0.12],
+      [5, 0.18],
+    ];
+    for (const [radius, alpha] of rings) {
+      gr.fillStyle(PALETTE.lantern, alpha);
+      gr.fillCircle(cx, cy, radius * TEXTURE_SCALE);
+    }
+  });
   // Corações do HUD: cheio vermelho, vazio cinza escuro.
   make('heart-full', 10, 10, (gr) => {
     gr.fillStyle(0xe5533d);

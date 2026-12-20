@@ -62,6 +62,8 @@ export class GameScene extends Phaser.Scene {
   private player!: Box;
   /** Visual vetorial do jogador; o retângulo continua sendo a física. */
   private playerVisual!: Img;
+  /** Brilho âmbar da lanterna ao redor do jogador (só no modo vetorial). */
+  private playerGlow!: Img;
   private dummy: Img | null = null;
   private dummyRect: Rect | null = null;
   private enemies: Enemy[] = [];
@@ -223,6 +225,14 @@ export class GameScene extends Phaser.Scene {
       .setDisplaySize(PLAYER_SIZE.width, PLAYER_SIZE.height)
       .setDepth(10)
       .setVisible(settings.vectorArt);
+    // O jogador é pequeno e escuro e sumia no cenário e atrás dos botões
+    // de toque: um brilho suave da lanterna ao redor dele (40 px, âmbar,
+    // profundidade abaixo do corpo) faz ele se ler sem mudar a hitbox.
+    this.playerGlow = this.add
+      .image(this.player.x, this.player.y, 'player-glow')
+      .setDisplaySize(40, 40)
+      .setDepth(9)
+      .setVisible(settings.vectorArt);
     this.hitboxView = this.add.rectangle(0, 0, 1, 1, COLORS.hitbox, 0.35).setVisible(false);
 
     this.physics.add.existing(this.player);
@@ -336,6 +346,7 @@ export class GameScene extends Phaser.Scene {
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
     this.player.setAlpha(blink ? 0.35 : 1);
     this.playerVisual.setAlpha(blink ? 0.35 : 1);
+    this.playerGlow.setAlpha(blink ? 0.35 : 1);
     this.updatePlayerVisual();
     heartStates(this.playerHealth.hp, PLAYER_HEALTH.maxHp).forEach((full, i) =>
       this.hearts[i].setTexture(full ? 'heart-full' : 'heart-empty'),
@@ -359,6 +370,7 @@ export class GameScene extends Phaser.Scene {
     const frame = animationFrame(animation, this.time.now, frameMs);
     this.playerVisual.setTexture(playerTextureKey(animation, frame));
     this.playerVisual.setPosition(this.player.x, this.player.y);
+    this.playerGlow.setPosition(this.player.x, this.player.y);
     this.playerVisual.setFlipX(this.motion.facing < 0);
   }
 
@@ -731,7 +743,7 @@ export class GameScene extends Phaser.Scene {
     const x = GAME_WIDTH - 56;
     const y = 22;
     const btn = this.add
-      .rectangle(x, y, 28, 28, COLORS.button, 0.18)
+      .rectangle(x, y, 28, 28, COLORS.button, 0.12)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
@@ -782,7 +794,7 @@ export class GameScene extends Phaser.Scene {
     const x = GAME_WIDTH - 22;
     const y = 22;
     const btn = this.add
-      .rectangle(x, y, 28, 28, COLORS.button, 0.18)
+      .rectangle(x, y, 28, 28, COLORS.button, 0.12)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
@@ -801,7 +813,7 @@ export class GameScene extends Phaser.Scene {
     key: ButtonKey,
   ): Array<Box | Phaser.GameObjects.Text> {
     const btn = this.add
-      .rectangle(x, y, 44, 44, COLORS.button, 0.18)
+      .rectangle(x, y, 44, 44, COLORS.button, 0.12)
       .setScrollFactor(0)
       .setDepth(HUD_DEPTH)
       .setInteractive();
@@ -819,7 +831,7 @@ export class GameScene extends Phaser.Scene {
         this.hold[key] = pressed;
         if (pressed && key === 'jump') this.jumpQueued = true;
       }
-      btn.setFillStyle(COLORS.button, pressed ? 0.4 : 0.18);
+      btn.setFillStyle(COLORS.button, pressed ? 0.3 : 0.12);
     };
     btn.on('pointerdown', set(true));
     btn.on('pointerup', set(false));

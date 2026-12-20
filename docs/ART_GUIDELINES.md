@@ -42,7 +42,9 @@ Paleta atual (`src/art/palette.ts`):
 
 - **Protagonista:** capa com dobras e cinto com fivela, capuz com rosto em
   sombra e dois olhos âmbar visíveis, botas, lanterna na mão com brilho,
-  espada no golpe, linhas de movimento no dash.
+  espada no golpe, linhas de movimento no dash, e um brilho suave da
+  lanterna ao redor dele (`player-glow`, pacote 18.6) para ele se ler no
+  cenário escuro e atrás dos botões de toque.
 - **Patrulheiro:** corpo com barriga, brilho, boca, olhos com pupila e pés
   que alternam ao andar.
 - **Perseguidor:** espinhos, barriga, olhos de alerta grandes e boca aberta
