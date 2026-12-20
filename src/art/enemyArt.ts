@@ -5,13 +5,13 @@ import { PALETTE } from './palette';
 const P = (px: number, py: number): Phaser.Math.Vector2 => new Phaser.Math.Vector2(px, py);
 
 /**
- * Inimigos e chefe vetoriais (direção A revisada, pacote 18).
+ * Inimigos e chefe vetoriais (direção A original, pacote 18).
  *
  * Todos desenhados nas coordenadas lógicas da hitbox, com `s` multiplicando
  * para a textura. Cada um tem olhos, boca, pés/asas e textura próprios —
  * no artboard original eram só blobs com dois pontos de olho. O chefe é o
  * mais detalhado: corpo grande, crânio creme com chifres, olhos âmbar,
- * rachaduras e braços.
+ * rachaduras e braços. As cores são as do artboard original.
  */
 
 export type WalkerFrame = 'walker-0' | 'walker-1';
@@ -145,10 +145,10 @@ export function drawFlyerFrame(g: Phaser.GameObjects.Graphics, frame: FlyerFrame
     g.fillPoints([P(x(cx - 2), y(6)), P(x(cx - 8), y(10)), P(x(cx - 6), y(7))], true);
     g.fillPoints([P(x(cx + 2), y(6)), P(x(cx + 8), y(10)), P(x(cx + 6), y(7))], true);
   }
-  // Corpo verde-água com barriga clara.
+  // Corpo verde-água com barriga mais clara.
   g.fillStyle(PALETTE.flyer);
   g.fillCircle(x(cx), y(7), r(4.6));
-  g.fillStyle(0xd8f2e8, 0.8);
+  g.fillStyle(0x7ab8a8, 0.8);
   g.fillCircle(x(cx), y(8.5), r(2.4));
   // Olhos claros e presas.
   g.fillStyle(PALETTE.flyerEye);

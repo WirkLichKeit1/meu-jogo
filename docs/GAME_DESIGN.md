@@ -29,10 +29,11 @@ Missões, diálogos, equipamentos, 2ª e 3ª regiões, gerador procedural de spr
 
 ## Decisões de arte (pacote 18)
 
-Direção A, fantasia sombria, em vetorial gerado por código, com paleta
-revisada mais clara e detalhada (ver `docs/ART_GUIDELINES.md`). Protagonista
-encapuzado com lanterna; inimigos e chefe com olhos, boca e textura próprios;
-cenário com céu, lua, colinas, árvores, vaga-lumes e chão com grama e pedras.
+Direção A, fantasia sombria, em vetorial gerado por código, com a paleta
+original do artboard e mais detalhe nas formas (ver
+`docs/ART_GUIDELINES.md`). Protagonista encapuzado com lanterna; inimigos
+e chefe com olhos, boca e textura próprios; cenário com céu, lua, colinas,
+árvores, vaga-lumes e chão com grama e pedras.
 
 ## Decisões em aberto (não decidir sem conversar)
 

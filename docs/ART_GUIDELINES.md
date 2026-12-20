@@ -8,32 +8,34 @@ cenário e o HUD são desenhados com formas vetoriais em TypeScript
 (`src/art/`), sem arquivos de imagem.
 
 O movimento do protótipo vetorial convenceu o desenvolvedor, mas ele achou
-o artboard original escuro demais e sem detalhe. Por isso esta versão é a
-direção A **revisada**: mais clara e com mais informação.
+o artboard original escuro demais e sem detalhe. O pacote 18 respondeu
+clareando a paleta — e o resultado não tinha nada a ver com o original. O
+pacote 18.5 corrige isso: a paleta volta a ser a original do artboard e o
+detalhe vem das formas, não de clarear o cenário. O Luiz pediu detalhe,
+não outra paleta.
 
-## Paleta revisada
+## Paleta original
 
-Base do artboard original: #0d1418, #1d3338, #4b6b45, #3a2f45, #6b4a8a,
-#cfc7b0, #f4b942, #e5533d. O problema era a base quase preta: jogador,
-inimigos e cenário viravam silhuetas sem leitura em tela pequena.
+A paleta é a do artboard original, sem clareamento: #0d1418, #1d3338,
+#4b6b45, #3a2f45, #6b4a8a, #cfc7b0, #f4b942, #e5533d.
 
 Paleta atual (`src/art/palette.ts`):
 
 | Uso                      | Cor               | Nota                                           |
 | ------------------------ | ----------------- | ---------------------------------------------- |
-| Céu (topo)               | #2e5a63           | azul-petróleo claro, não preto                 |
-| Céu (base) / névoa       | #4a7a72           | verde-azulado claro                            |
-| Lua                      | #f2e8c9           | com halo e crateras                            |
-| Colinas distantes        | #3d6b52           |                                                |
-| Copas / colinas próximas | #2f5a44 / #4b7a4a | com luz #6b9a5a                                |
-| Grama                    | #7ab35e           | terra #5a4632, pedras #8a7a68                  |
-| Capa do jogador          | #2b3a55           | azul-acinzentada, não preta                    |
-| Olhos do jogador         | #ffd76b           | grandes, com brilho                            |
+| Céu (topo)               | #0d1418           | quase preto, azul-petróleo escuro              |
+| Céu (base) / névoa       | #1d3338           | azul-petróleo escuro                           |
+| Lua                      | #cfc7b0           | com halo e crateras                            |
+| Colinas distantes        | #1d3338           |                                                |
+| Copas / colinas próximas | #2e4a38 / #4b6b45 | com luz #5a7a52                                |
+| Grama                    | #4b6b45           | terra #2a2118, pedras #3a4256                  |
+| Capa do jogador          | #1a2027           | escura, quase preta, como no artboard          |
+| Olhos do jogador         | #f4b942           | grandes, com brilho                            |
 | Lanterna / âmbar         | #f4b942           | destaque de luz                                |
-| Patrulheiro              | #7a4fa3           | barriga #9a6fc3, pés visíveis                  |
-| Perseguidor              | #5a3a7a           | espinhos, olhos de alerta #ff6b4a              |
-| Voador                   | #3fae9a           | asas #2a7a6e                                   |
-| Chefe                    | #4a2f5a           | crânio #e8ddc0, chifres #cfc7b0, olhos #ff9a3d |
+| Patrulheiro              | #6b4a8a           | barriga #7a5a9e, pés visíveis                  |
+| Perseguidor              | #3a2f45           | espinhos, olhos de alerta #e5533d              |
+| Voador                   | #2a6b5e           | asas #1d3338                                   |
+| Chefe                    | #3a2f45           | crânio #cfc7b0, chifres #cfc7b0, olhos #f4b942 |
 | Corações                 | #e5533d           | em forma de coração, não quadrados             |
 
 ## O que tem detalhe (e o original não tinha)
@@ -70,24 +72,34 @@ dano, dash, ataque, ar (pulo/queda), corrida, parado.
 | attack   | 1       | espada estendida com arco                              |
 | hurt     | 1       | olhos fechados, corpo recuado                          |
 
-## Renderização em alta resolução
+## Renderização
 
-O Phaser 4 não tem opção de resolução. Sem ela, o jogo desenhava em
-480×270 e o navegador ampliava, o que deixaria o vetorial borrado — o
-teste seria injusto.
+O Phaser 4 não tem opção de resolução: o jogo desenha em 480×270 e o
+navegador amplia no modo FIT.
 
-Solução do pacote 18: o canvas é desenhado em 960×540 (`RENDER_SCALE = 2`
-em `src/core/Config.ts`) e cada câmera usa zoom 2 (`src/core/Camera.ts`),
-mostrando os mesmos 480×270 lógicos. A física, as hitboxes, o mapa e o HUD
-continuam nas unidades lógicas; só a imagem é mais nítida. O `pixelArt`
-foi desligado no `Game.ts`, porque o vetorial precisa de antisserrilhamento.
+O pacote 18 tentou alta resolução (canvas 960×540, `RENDER_SCALE = 2`, com
+cada câmera em zoom 2), mas o zoom da câmera principal quebrou o HUD: no
+Phaser 4, um objeto com `setScrollFactor(0)` não rola com a câmera, mas
+continua sendo ampliado e girado junto com ela, e a documentação oficial
+recomenda uma segunda câmera só para o HUD quando a câmera principal tem
+zoom. O pacote 18.5 reverteu o experimento (`RENDER_SCALE = 1`): o jogo
+volta a ser desenhado em 480×270, com o HUD exatamente como era antes do
+pacote 18. A arte vetorial continua — as texturas são geradas em 4×, então
+o detalhe se mantém. O `pixelArt` continua desligado no `Game.ts`, porque
+o vetorial precisa de antisserrilhamento, e o CSS usa
+`image-rendering: auto` (o `pixelated` era para pixel art e serrava o
+texto do HUD e as linhas vetoriais).
+
+Se a alta resolução voltar um dia, o HUD precisa de uma segunda câmera
+própria, com os objetos do HUD num `Layer` e coordenadas de renderização
+— não basta subir o zoom da câmera principal.
 
 ## Como a arte é gerada
 
 - `src/art/textures.ts`: gera todas as texturas de personagens e itens uma
   vez, no `BootScene`, desenhando cada quadro num `Graphics` em escala 4×
   e virando textura com `generateTexture`. A textura é 4× a hitbox, então
-  cada pixel lógico é desenhado com 2 pixels de textura.
+  o detalhe do desenho se mantém quando o navegador amplia o canvas.
 - `src/art/playerArt.ts`, `src/art/enemyArt.ts`: desenho de cada quadro.
 - `src/art/sceneryArt.ts`: fundo (céu, lua, estrelas, colinas, árvores,
   vaga-lumes), chão, arena, checkpoint, item, porta e alvo.
@@ -104,8 +116,8 @@ aos retângulos coloridos. A mudança vale a partir do próximo início de
 fase (menu) ou de "Jogar de novo". Os itens pequenos (checkpoint, item,
 porta, alvo e corações) usam as texturas vetoriais nos dois modos.
 
-Se o FPS cair no aparelho, medir de novo e, se preciso, baixar o
-`RENDER_SCALE` para 1 num próximo pacote — a lógica não muda.
+Se o FPS cair no aparelho, medir de novo antes de mexer na resolução —
+a renderização já está em 1× desde o pacote 18.5.
 
 ## Como adicionar um quadro novo
 

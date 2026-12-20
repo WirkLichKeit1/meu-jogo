@@ -7,10 +7,9 @@ import { drawCheckpointFrame, drawDoorFrame, drawDummyFrame, drawPickupFrame } f
  * Texturas vetoriais geradas por código (pacote 18).
  *
  * Cada quadro é desenhado num `Graphics` em escala 4× e virado textura com
- * `generateTexture`. A textura é 4× maior que a hitbox, então, com a câmera
- * em 2×, cada pixel lógico é desenhado com 2 pixels de textura — nítido sem
- * precisar de arquivo de sprite. As texturas são geradas uma vez, no
- * `BootScene`, antes do menu.
+ * `generateTexture`. A textura é 4× maior que a hitbox, então o detalhe do
+ * desenho se mantém quando o navegador amplia o canvas no modo FIT. As
+ * texturas são geradas uma vez, no `BootScene`, antes do menu.
  */
 const TEXTURE_SCALE = 4;
 

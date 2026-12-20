@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.17.5 - pacote 18.5 (correção do HUD, da porta, do item e da paleta)
+
+- Correção do HUD todo errado: o pacote 18 desenhou o canvas em 960×540
+  com a câmera principal em zoom 2, mas no Phaser 4 um objeto com
+  `setScrollFactor(0)` não rola com a câmera e continua sendo ampliado e
+  girado junto com ela — a documentação oficial recomenda uma segunda
+  câmera só para o HUD quando a câmera principal tem zoom. Em vez de
+  refazer todo o HUD numa segunda câmera, o experimento foi revertido:
+  `RENDER_SCALE` volta a 1, o jogo volta a ser desenhado em 480×270 e o
+  HUD fica exatamente como era antes do pacote 18 (testado e aprovado no
+  pacote 17.1). A arte vetorial continua, com texturas geradas em 4×.
+- Correção do item de pulo duplo/dash gigante: o tween usava `scale: 1.3`
+  absoluto sobre uma imagem com escala 0,25 (`setDisplaySize` numa textura
+  de 64×64), e o item pulsava até 1,3 × 64 ≈ 83 px. Agora o tween anima a
+  partir da escala base (0,25 × 1,3).
+- Correção da porta da arena gigante: o `setScale(1, …)` depois do
+  `setDisplaySize` anulava a escala 0,25 e a porta nascia com 64×320 (o
+  mundo só tem 272 px de altura). Agora abrir/fechar animam o `scaleY`
+  entre a escala base (0,25) e 0.
+- Correção do CSS: `image-rendering: pixelated` era para pixel art e
+  serrava o texto do HUD e as linhas vetoriais finas com o canvas em
+  960×540; agora é `auto`. O `fillGradientStyle` do céu passa os 4 alfas
+  explicitamente.
+- Paleta restaurada para a original da direção A: o Luiz disse que o jogo
+  estava escuro e com falta de detalhes, e pediu detalhe — não outra
+  paleta. O pacote 18 tinha clareado tudo e o resultado não tinha nada a
+  ver com o original. Agora o céu, o chão, a capa e os corpos voltam às
+  cores do artboard (#0d1418, #1d3338, #4b6b45, #3a2f45, #6b4a8a,
+  #cfc7b0, #f4b942, #e5533d) e o detalhe fica nas formas. As cores de
+  fundo/chão/arena de `COLORS` também voltam às de antes do pacote 18.
+
 ## 0.17.4 - pacote 18.4 (correção do botão Jogar do 18)
 
 - Correção do botão "Jogar" que não iniciava o jogo e travava o menu: o

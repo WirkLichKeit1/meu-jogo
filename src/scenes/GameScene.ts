@@ -195,7 +195,18 @@ export class GameScene extends Phaser.Scene {
     }));
     this.pickups = level.pickups.map((p) => {
       const box = this.add.image(p.at.x, p.at.y - 10, `pickup-${p.kind}`).setDisplaySize(16, 16);
-      this.tweens.add({ targets: box, scale: 1.3, yoyo: true, repeat: -1, duration: 500 });
+      // O `setDisplaySize` deixa a escala em 0,25 (textura de 64×64): o
+      // tween anima a partir dessa escala base, não de 1 — `scale: 1.3`
+      // absoluto faria o item pulsar até 1,3 × 64 ≈ 83 px (bug do 18).
+      const s = box.scaleX;
+      this.tweens.add({
+        targets: box,
+        scaleX: s * 1.3,
+        scaleY: s * 1.3,
+        yoyo: true,
+        repeat: -1,
+        duration: 500,
+      });
       return { kind: p.kind, box, collected: false };
     });
     this.player = this.add.rectangle(
@@ -470,11 +481,21 @@ export class GameScene extends Phaser.Scene {
     const door = this.add
       .image(x, gate.y - DOOR_HEIGHT, 'door')
       .setDisplaySize(16, DOOR_HEIGHT)
-      .setOrigin(0.5, 0)
-      .setScale(1, animate ? 0 : 1);
+      .setOrigin(0.5, 0);
+    // A escala base é 0,25 (textura de 64×320): `setScale(1, …)` aqui
+    // anularia o `setDisplaySize` e a porta nasceria com 64×320 (bug do
+    // 18 — o mundo só tem 272 px de altura). Abrir/fechar animam o
+    // `scaleY` entre essa base e 0.
+    const doorScale = door.scaleX;
+    door.setScale(doorScale, animate ? 0 : doorScale);
     if (animate) {
       playSound('doorClose');
-      this.tweens.add({ targets: door, scaleY: 1, duration: 220, ease: 'Quad.easeIn' });
+      this.tweens.add({
+        targets: door,
+        scaleY: doorScale,
+        duration: 220,
+        ease: 'Quad.easeIn',
+      });
     }
     const colliders = [this.physics.add.collider(this.player, wall)];
     // O chefe também não pode atravessar a porta numa investida.

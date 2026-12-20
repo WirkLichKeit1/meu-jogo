@@ -6,15 +6,15 @@ import type { PlayerAnimation } from '../systems/player/animation';
 const P = (px: number, py: number): Phaser.Math.Vector2 => new Phaser.Math.Vector2(px, py);
 
 /**
- * Protagonista vetorial (direção A revisada, pacote 18).
+ * Protagonista vetorial (direção A original, pacote 18).
  *
  * Desenhado em coordenadas lógicas de 14×22 (o tamanho da hitbox), com `s`
  * multiplicando tudo para a textura. O desenho é sempre virado para a
  * direita; a cena espelha com `setFlipX` quando o jogador olha para a
  * esquerda. Detalhes que o artboard original não tinha: capa com dobras e
  * cinto, rosto com sombra e olhos âmbar visíveis, botas, lanterna na mão
- * (com brilho) e espada no golpe. A capa é azul-acinzentada, não preta, e
- * os olhos são grandes o bastante para ler em tela pequena.
+ * (com brilho) e espada no golpe. A capa é escura, quase preta, como no
+ * artboard original, e os olhos são grandes o bastante para ler em tela pequena.
  */
 export type PlayerFrame =
   | 'idle-0'

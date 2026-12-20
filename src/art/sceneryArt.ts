@@ -7,10 +7,11 @@ import type { Rect } from '../utils/geometry';
 const P = (px: number, py: number): Phaser.Math.Vector2 => new Phaser.Math.Vector2(px, py);
 
 /**
- * Cenário vetorial (direção A revisada, pacote 18).
+ * Cenário vetorial (direção A original, pacote 18).
  *
  * O artboard original era só silhuetas escuras: árvores sem copa detalhada,
- * colinas lisas e chão preto. Aqui o céu tem gradiente claro, lua com halo,
+ * colinas lisas e chão preto. O detalhe foi acrescentado dentro da paleta
+ * original (pacote 18.5): o céu tem gradiente escuro, lua com halo,
  * estrelas e vaga-lumes; as colinas e árvores têm copa com luz e tronco
  * visível; o chão tem grama, terra com pedras e raízes. Tudo desenhado por
  * código, com posições determinísticas (nada de `Math.random`, para o
@@ -32,7 +33,16 @@ export function createBackground(
   // Céu com gradiente (fixo na câmera, atrás de tudo).
   const sky = add();
   sky.setScrollFactor(0).setDepth(-100);
-  sky.fillGradientStyle(PALETTE.skyTop, PALETTE.skyTop, PALETTE.skyBottom, PALETTE.skyBottom, 1);
+  sky.fillGradientStyle(
+    PALETTE.skyTop,
+    PALETTE.skyTop,
+    PALETTE.skyBottom,
+    PALETTE.skyBottom,
+    1,
+    1,
+    1,
+    1,
+  );
   sky.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
   // Estrelas.
