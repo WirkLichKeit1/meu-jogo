@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_WIDTH, SCENES } from '../core/Config';
+import { setupLogicalCamera } from '../core/Camera';
 import { enterImmersiveLandscape } from '../core/Display';
 import { settings } from '../core/Settings';
 import { nextVolumeIndex } from '../audio/volume';
-import { createMenuButton, effectsLabel, volumeLabel } from '../ui/MenuButton';
+import { artLabel, createMenuButton, effectsLabel, volumeLabel } from '../ui/MenuButton';
 
 /** Menu principal provisório: Jogar e uma configuração. */
 export class MenuScene extends Phaser.Scene {
@@ -12,6 +13,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
+    setupLogicalCamera(this);
     const cx = GAME_WIDTH / 2;
     const text = { fontFamily: 'monospace', color: COLORS.text };
     this.add.text(cx, 52, 'Meu Jogo', { ...text, fontSize: '28px' }).setOrigin(0.5);
@@ -43,6 +45,18 @@ export class MenuScene extends Phaser.Scene {
       () => {
         settings.volume = nextVolumeIndex(settings.volume);
         volume.setLabel(volumeLabel());
+      },
+      170,
+      32,
+    );
+    const art = createMenuButton(
+      this,
+      cx,
+      238,
+      artLabel(),
+      () => {
+        settings.vectorArt = !settings.vectorArt;
+        art.setLabel(artLabel());
       },
       170,
       32,

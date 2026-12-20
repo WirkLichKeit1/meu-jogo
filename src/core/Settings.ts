@@ -6,4 +6,9 @@ export const settings = {
   debugHud: true,
   /** Índice de `VOLUME_LEVELS`: 0 mudo, 1 baixo, 2 médio, 3 alto. */
   volume: 2,
+  /**
+   * Arte vetorial gerada por código (pacote 18). Desligado, voltam os
+   * retângulos coloridos de antes — a volta de segurança do experimento.
+   */
+  vectorArt: true,
 };

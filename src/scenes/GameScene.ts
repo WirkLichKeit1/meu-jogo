@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+import { setupLogicalCamera } from '../core/Camera';
 import { toggleFullscreen } from '../core/Display';
 import { PLAYER_ATTACK } from '../data/attack';
 import { playSound, unlockAudio } from '../audio/audio';
@@ -8,6 +9,8 @@ import { PLAYER_DEATH, PLAYER_HEALTH, PLAYER_KNOCKBACK } from '../data/combat';
 import level1Text from '../data/levels/level1.txt?raw';
 import { PLAYER_MOVEMENT } from '../data/player';
 import { Effects } from '../effects/Effects';
+import { createArenaBackground, createBackground, createGround } from '../art/sceneryArt';
+import { playerTextureKey } from '../art/playerArt';
 import { Chaser } from '../entities/Chaser';
 import type { Enemy } from '../entities/Enemy';
 import { Boss } from '../entities/Boss';
@@ -16,6 +19,7 @@ import { Walker } from '../entities/Walker';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
 import { knockbackVelocity } from '../systems/combat/knockback';
 import { attackHitbox, initialAttackState, stepAttack } from '../systems/player/attack';
+import { animationFrame, playerAnimation } from '../systems/player/animation';
 import { initialAbilities, unlockAbility } from '../systems/progress/abilities';
 import { initialMovementState, stepMovement } from '../systems/player/movement';
 import { heartStates } from '../systems/ui/hearts';
@@ -34,6 +38,7 @@ import { rectsOverlap, type Rect } from '../utils/geometry';
 type ButtonKey = 'left' | 'right' | 'jump' | 'dash' | 'attack';
 type Hold = { left: boolean; right: boolean; jump: boolean };
 type Box = Phaser.GameObjects.Rectangle;
+type Img = Phaser.GameObjects.Image;
 
 /** Profundidade do HUD: acima de tudo no mundo (paredes, partículas, inimigos). */
 const HUD_DEPTH = 1000;
@@ -47,15 +52,17 @@ const FALL_MARGIN = 32;
 export class GameScene extends Phaser.Scene {
   private level!: LevelData;
   private abilities = initialAbilities();
-  private checkpoints: { rect: Rect; box: Box; base: Point }[] = [];
+  private checkpoints: { rect: Rect; box: Img; base: Point }[] = [];
   private activeCheckpoint: number | null = null;
-  private pickups: { kind: 'dash' | 'doubleJump'; box: Box; collected: boolean }[] = [];
+  private pickups: { kind: 'dash' | 'doubleJump'; box: Img; collected: boolean }[] = [];
   private dashButton: Array<Box | Phaser.GameObjects.Text> = [];
   private attackButton: Array<Box | Phaser.GameObjects.Text> = [];
   private messageText!: Phaser.GameObjects.Text;
   private fx!: Effects;
   private player!: Box;
-  private dummy: Box | null = null;
+  /** Visual vetorial do jogador; o retângulo continua sendo a física. */
+  private playerVisual!: Img;
+  private dummy: Img | null = null;
   private dummyRect: Rect | null = null;
   private enemies: Enemy[] = [];
   private boss: Boss | null = null;
@@ -63,7 +70,7 @@ export class GameScene extends Phaser.Scene {
   private dying = false;
   private gateWall: {
     box: Box;
-    door: Box;
+    door: Img;
     colliders: Phaser.Physics.Arcade.Collider[];
   } | null = null;
   private lever: {
@@ -76,7 +83,7 @@ export class GameScene extends Phaser.Scene {
   private bossBarFill!: Box;
   private hitboxView!: Box;
   private dummyText!: Phaser.GameObjects.Text;
-  private hearts: Box[] = [];
+  private hearts: Img[] = [];
   private fpsText!: Phaser.GameObjects.Text;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private dashKeys: Phaser.Input.Keyboard.Key[] = [];
@@ -128,12 +135,21 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    setupLogicalCamera(this);
     const level = parseLevel(level1Text);
     this.level = level;
     this.fx = new Effects(this);
     this.physics.world.setBounds(0, 0, level.widthPx, level.heightPx);
     // Só o fundo fica aberto: cair num buraco faz o jogador voltar ao início.
     this.physics.world.setBoundsCollision(true, true, true, false);
+
+    // Cenário vetorial (fundo com paralaxe e chão com grama, terra e pedras).
+    if (settings.vectorArt) {
+      createBackground(this, level.widthPx);
+      if (level.gate && level.boss) {
+        createArenaBackground(this, level.gate.x - 24, level.widthPx - (level.gate.x - 24));
+      }
+    }
 
     const solids = mergeSolidRuns(level.solid, level.tileSize).map((r) => {
       const block = this.add.rectangle(
@@ -143,9 +159,12 @@ export class GameScene extends Phaser.Scene {
         r.height,
         COLORS.ground,
       );
+      // Com arte vetorial, o chão desenhado cobre o retângulo da física.
+      block.setVisible(!settings.vectorArt);
       this.physics.add.existing(block, true);
       return block;
     });
+    if (settings.vectorArt) createGround(this, mergeSolidRuns(level.solid, level.tileSize));
 
     if (level.dummy) {
       const { x, y } = level.dummy;
@@ -155,16 +174,10 @@ export class GameScene extends Phaser.Scene {
         width: DUMMY_SIZE.width,
         height: DUMMY_SIZE.height,
       };
-      this.dummy = this.add.rectangle(
-        x,
-        y - DUMMY_SIZE.height / 2,
-        DUMMY_SIZE.width,
-        DUMMY_SIZE.height,
-        COLORS.dummy,
-      );
+      this.dummy = this.add.image(x, y - DUMMY_SIZE.height / 2, 'dummy').setDisplaySize(16, 32);
     }
 
-    if (level.gate && level.boss) {
+    if (level.gate && level.boss && !settings.vectorArt) {
       const left = level.gate.x - 24;
       this.add
         .rectangle(left + (level.widthPx - left) / 2, 120, level.widthPx - left, 240, COLORS.arena)
@@ -178,10 +191,10 @@ export class GameScene extends Phaser.Scene {
     this.checkpoints = level.checkpoints.map((base) => ({
       base,
       rect: { x: base.x - 12, y: base.y - 32, width: 24, height: 32 },
-      box: this.add.rectangle(base.x, base.y - 14, 4, 28, COLORS.checkpointOff),
+      box: this.add.image(base.x, base.y - 14, 'checkpoint-off').setDisplaySize(12, 32),
     }));
     this.pickups = level.pickups.map((p) => {
-      const box = this.add.rectangle(p.at.x, p.at.y - 10, 10, 10, COLORS.pickup).setAngle(45);
+      const box = this.add.image(p.at.x, p.at.y - 10, `pickup-${p.kind}`).setDisplaySize(16, 16);
       this.tweens.add({ targets: box, scale: 1.3, yoyo: true, repeat: -1, duration: 500 });
       return { kind: p.kind, box, collected: false };
     });
@@ -192,6 +205,13 @@ export class GameScene extends Phaser.Scene {
       PLAYER_SIZE.height,
       COLORS.player,
     );
+    // Com arte vetorial, o retângulo é só a física e fica invisível.
+    this.player.setVisible(!settings.vectorArt);
+    this.playerVisual = this.add
+      .image(this.player.x, this.player.y, 'player-idle-0')
+      .setDisplaySize(PLAYER_SIZE.width, PLAYER_SIZE.height)
+      .setDepth(10)
+      .setVisible(settings.vectorArt);
     this.hitboxView = this.add.rectangle(0, 0, 1, 1, COLORS.hitbox, 0.35).setVisible(false);
 
     this.physics.add.existing(this.player);
@@ -217,7 +237,8 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < PLAYER_HEALTH.maxHp; i += 1) {
       this.hearts.push(
         this.add
-          .rectangle(10 + i * 11, 9, 8, 8, COLORS.heart)
+          .image(10 + i * 11, 9, 'heart-full')
+          .setDisplaySize(8, 8)
           .setScrollFactor(0)
           .setDepth(HUD_DEPTH),
       );
@@ -303,10 +324,31 @@ export class GameScene extends Phaser.Scene {
 
     const blink = this.playerHealth.invulnMs > 0 && Math.floor(this.playerHealth.invulnMs / 80) % 2;
     this.player.setAlpha(blink ? 0.35 : 1);
+    this.playerVisual.setAlpha(blink ? 0.35 : 1);
+    this.updatePlayerVisual();
     heartStates(this.playerHealth.hp, PLAYER_HEALTH.maxHp).forEach((full, i) =>
-      this.hearts[i].setFillStyle(full ? COLORS.heart : COLORS.heartEmpty),
+      this.hearts[i].setTexture(full ? 'heart-full' : 'heart-empty'),
     );
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} FPS`);
+  }
+
+  /** Alinha o visual vetorial ao corpo e escolhe o quadro da animação. */
+  private updatePlayerVisual(): void {
+    if (!settings.vectorArt) return;
+    const body = this.body2();
+    const animation = playerAnimation({
+      onGround: body.blocked.down,
+      vx: body.velocity.x,
+      vy: body.velocity.y,
+      dashMs: this.motion.dashMs,
+      attackPhase: this.attack.phase,
+      stunned: this.playerHealth.stunMs > 0,
+    });
+    const frameMs = animation === 'idle' ? 450 : 140;
+    const frame = animationFrame(animation, this.time.now, frameMs);
+    this.playerVisual.setTexture(playerTextureKey(animation, frame));
+    this.playerVisual.setPosition(this.player.x, this.player.y);
+    this.playerVisual.setFlipX(this.motion.facing < 0);
   }
 
   private updateAttack(): void {
@@ -339,8 +381,8 @@ export class GameScene extends Phaser.Scene {
         this.fx.enemyHit(this.dummy.x, this.dummy.y, COLORS.dummy, false);
         playSound('hit');
         const dummy = this.dummy;
-        dummy.setFillStyle(COLORS.dash);
-        this.time.delayedCall(90, () => dummy.setFillStyle(COLORS.dummy));
+        dummy.setTintFill();
+        this.time.delayedCall(90, () => dummy.clearTint());
       }
     }
     for (const e of this.enemies) {
@@ -426,7 +468,8 @@ export class GameScene extends Phaser.Scene {
     const wall = this.add.rectangle(x, 120, 16, 240, COLORS.ground).setVisible(false);
     this.physics.add.existing(wall, true);
     const door = this.add
-      .rectangle(x, gate.y - DOOR_HEIGHT, 16, DOOR_HEIGHT, COLORS.door)
+      .image(x, gate.y - DOOR_HEIGHT, 'door')
+      .setDisplaySize(16, DOOR_HEIGHT)
       .setOrigin(0.5, 0)
       .setScale(1, animate ? 0 : 1);
     if (animate) {
@@ -544,7 +587,7 @@ export class GameScene extends Phaser.Scene {
     if (touched === null || touched === this.activeCheckpoint) return;
     this.activeCheckpoint = touched;
     this.checkpoints.forEach((c, i) =>
-      c.box.setFillStyle(i === touched ? COLORS.checkpoint : COLORS.checkpointOff),
+      c.box.setTexture(i === touched ? 'checkpoint-on' : 'checkpoint-off'),
     );
     const { base } = this.checkpoints[touched];
     this.fx.celebrate(base.x, base.y - 14, COLORS.checkpoint);
@@ -555,7 +598,9 @@ export class GameScene extends Phaser.Scene {
   private checkPickups(): void {
     const playerBounds = boundsOf(this.player);
     for (const p of this.pickups) {
-      if (p.collected || !rectsOverlap(playerBounds, boundsOf(p.box))) continue;
+      // O item é uma imagem 16×16; `boundsOf` só aceita retângulo.
+      const itemBounds: Rect = { x: p.box.x - 8, y: p.box.y - 8, width: 16, height: 16 };
+      if (p.collected || !rectsOverlap(playerBounds, itemBounds)) continue;
       p.collected = true;
       this.tweens.killTweensOf(p.box);
       p.box.setVisible(false);

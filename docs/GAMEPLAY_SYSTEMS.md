@@ -28,6 +28,13 @@ Lógica pura, sem Phaser, testada com Vitest. Valores em `src/data/player.ts`.
 - O pulo normal no chão e o coyote time não gastam o pulo duplo.
 - O buraco largo (6 tiles, 96 px) só se atravessa com pulo + pulo duplo: um pulo só alcança ~79 px.
 
+## Animações do protagonista (pacote 18)
+
+Arte vetorial gerada por código, com 7 animações (ver `docs/ART_GUIDELINES.md`).
+A seleção é lógica pura em `src/systems/player/animation.ts`, com prioridade:
+dano, dash, ataque, ar (pulo/queda), corrida, parado. A física e as hitboxes
+não mudaram: a arte é uma imagem que segue o retângulo do jogador.
+
 ## Dash
 
 - Impulso horizontal na direção em que o jogador olha; durante o dash a gravidade fica desligada

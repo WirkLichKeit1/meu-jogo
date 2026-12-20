@@ -11,14 +11,24 @@ export class Chaser extends Enemy {
   private readonly getTarget: () => ChaserTarget;
 
   constructor(scene: Phaser.Scene, base: Point, getTarget: () => ChaserTarget) {
-    super(scene, base, {
-      ...ENEMY_CHASER,
-      width: 14,
-      height: 20,
-      color: COLORS.chaser,
-      gravity: true,
-    });
+    super(
+      scene,
+      base,
+      {
+        ...ENEMY_CHASER,
+        width: 14,
+        height: 20,
+        color: COLORS.chaser,
+        gravity: true,
+      },
+      'chaser-0',
+    );
     this.getTarget = getTarget;
+  }
+
+  protected override frameTexture(): string {
+    if (this.state.mode === 'alert') return 'chaser-alert';
+    return Math.floor(this.scene.time.now / 180) % 2 === 0 ? 'chaser-0' : 'chaser-1';
   }
 
   protected think(deltaMs: number): void {

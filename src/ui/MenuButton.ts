@@ -9,6 +9,7 @@ export interface MenuButton {
 }
 
 export const effectsLabel = (): string => `Efeitos: ${settings.effects ? 'ligados' : 'desligados'}`;
+export const artLabel = (): string => `Arte: ${settings.vectorArt ? 'vetorial' : 'retângulos'}`;
 export const volumeLabel = (): string => `Volume: ${VOLUME_NAMES[settings.volume]}`;
 export const debugLabel = (): string =>
   `Info de teste: ${settings.debugHud ? 'ligada' : 'desligada'}`;

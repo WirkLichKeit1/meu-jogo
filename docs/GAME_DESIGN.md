@@ -27,8 +27,15 @@ voltar ao checkpoint e continuar.
 
 Missões, diálogos, equipamentos, 2ª e 3ª regiões, gerador procedural de sprites.
 
+## Decisões de arte (pacote 18)
+
+Direção A, fantasia sombria, em vetorial gerado por código, com paleta
+revisada mais clara e detalhada (ver `docs/ART_GUIDELINES.md`). Protagonista
+encapuzado com lanterna; inimigos e chefe com olhos, boca e textura próprios;
+cenário com céu, lua, colinas, árvores, vaga-lumes e chão com grama e pedras.
+
 ## Decisões em aberto (não decidir sem conversar)
 
-Nome, história, atmosfera visual, estilo de combate e de exploração, estilo artístico,
-protagonista, atributos, habilidades definitivas, identidade da interface.
+Nome, história, estilo de combate e de exploração, atributos, habilidades
+definitivas, identidade da interface.
 Layout dos controles touch quando houver mais ações (pausa, interagir, curar): botões contextuais, menu de pausa no canto, gestos.

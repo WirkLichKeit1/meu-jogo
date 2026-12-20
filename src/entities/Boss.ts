@@ -13,14 +13,23 @@ export class Boss extends Enemy {
   private readonly getTargetX: () => number;
 
   constructor(scene: Phaser.Scene, base: Point, getTargetX: () => number) {
-    super(scene, base, {
-      ...BOSS,
-      width: 24,
-      height: 30,
-      color: COLORS.boss,
-      gravity: true,
-    });
+    super(
+      scene,
+      base,
+      {
+        ...BOSS,
+        width: 24,
+        height: 30,
+        color: COLORS.boss,
+        gravity: true,
+      },
+      'boss-idle',
+    );
     this.getTargetX = getTargetX;
+  }
+
+  protected override frameTexture(): string {
+    return `boss-${this.state.mode}`;
   }
 
   override get contactDamage(): number {

@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.17.2 - pacote 18.2 (correção do check do 18.1)
+
+- Correção de 3 erros de tipo do `npm run check` do pacote 18.1: o ajudante
+  `P` usa `new Phaser.Math.Vector2`, então `Phaser` precisa ser importado
+  como valor (não só como tipo) em `playerArt`, `enemyArt` e `sceneryArt`.
+
+## 0.17.1 - pacote 18.1 (correção do check do 18)
+
+- Correção de 64 erros de tipo do `npm run check` do pacote 18: `fillPoints`
+  do Phaser 4 exige `Vector2`, não `{x, y}` (61 ocorrências em `playerArt`,
+  `enemyArt` e `sceneryArt`); `setTintFill()` não aceita argumento no
+  Phaser 4; e `boundsOf` só aceita retângulo — o item agora usa um retângulo
+  16×16 próprio na checagem de coleta.
+
+## 0.17.0 - pacote 18
+
+- Arte vetorial gerada por código (direção A, fantasia sombria, revisada mais
+  clara e detalhada): protagonista encapuzado com lanterna, 3 inimigos e chefe
+  com olhos, boca e textura próprios, cenário com céu, lua, colinas, árvores,
+  vaga-lumes e chão com grama e pedras, corações em forma de coração.
+- Protagonista com 7 animações (parado, corrida, pulo, queda, dash, ataque,
+  dano), com seleção em lógica pura (`src/systems/player/animation.ts`) e 11
+  testes novos; total de testes: 141 (130 + 11).
+- Renderização em alta resolução: canvas 960×540 com câmera em zoom 2, sem
+  mudar física, hitboxes, mapa ou HUD (lógicos em 480×270); `pixelArt`
+  desligado, para o vetorial não sair borrado.
+- Volta de segurança: botão "Arte: vetorial / retângulos" no menu e na pausa
+  (`settings.vectorArt`); desligado, voltam os retângulos coloridos.
+- Novo `docs/ART_GUIDELINES.md` com paleta, animações, renderização e como
+  adicionar um quadro novo.
+
 ## 0.16.0 - pacote 17
 
 - Troca das habilidades: o item `A` do platô agora desbloqueia o **pulo duplo** (segundo pulo

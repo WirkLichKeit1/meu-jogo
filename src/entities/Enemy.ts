@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { COLORS } from '../core/Config';
+import { settings } from '../core/Settings';
 import { createHealth, isDead, takeDamage, tickHealth } from '../systems/combat/health';
 import type { Point } from '../systems/world/level';
 import { PLAYER_ATTACK_DAMAGE } from '../data/combat';
@@ -17,7 +18,14 @@ export interface EnemyStats {
   gravity: boolean;
 }
 
-/** Base dos inimigos provisórios: vida, dano, knockback, atordoamento e reaparecimento. */
+/**
+ * Base dos inimigos: vida, dano, knockback, atordoamento e reaparecimento.
+ *
+ * A física continua no retângulo (`box`), que é a hitbox. A arte vetorial é
+ * uma imagem separada (`visual`) que segue o corpo a cada quadro. Com
+ * `settings.vectorArt` desligado, a imagem some e o retângulo volta a
+ * aparecer — a volta de segurança do experimento do pacote 18.
+ */
 export abstract class Enemy {
   readonly box: Phaser.GameObjects.Rectangle;
   readonly color: number;
@@ -28,9 +36,12 @@ export abstract class Enemy {
   protected readonly stats: EnemyStats;
   /** Centro do corpo na posição inicial. */
   protected readonly start: Point;
+  private readonly visual: Phaser.GameObjects.Image;
+  private readonly initialTexture: string;
+  private lastFlip = false;
 
   /** `base` é o centro da base do tile marcado no mapa. */
-  constructor(scene: Phaser.Scene, base: Point, stats: EnemyStats) {
+  constructor(scene: Phaser.Scene, base: Point, stats: EnemyStats, initialTexture: string) {
     this.scene = scene;
     this.stats = stats;
     this.color = stats.color;
@@ -46,6 +57,12 @@ export abstract class Enemy {
     scene.physics.add.existing(this.box);
     this.body.setCollideWorldBounds(true);
     this.body.setAllowGravity(stats.gravity);
+    this.initialTexture = initialTexture;
+    this.visual = scene.add
+      .image(this.start.x, this.start.y, initialTexture)
+      .setDisplaySize(stats.width, stats.height)
+      .setDepth(10);
+    this.syncVisual();
   }
 
   /** Dano ao encostar no jogador; subclasses podem zerar em certos momentos. */
@@ -60,6 +77,11 @@ export abstract class Enemy {
   /** Comportamento próprio; só roda se estiver vivo e sem atordoamento. */
   protected abstract think(deltaMs: number): void;
 
+  /** Textura atual do visual; subclasses devolvem o quadro/modo certo. */
+  protected frameTexture(): string {
+    return this.initialTexture;
+  }
+
   /** Fração de vida restante (0 a 1). */
   get hpFraction(): number {
     return this.health.hp / this.health.maxHp;
@@ -67,8 +89,24 @@ export abstract class Enemy {
 
   update(deltaMs: number): void {
     this.health = tickHealth(this.health, deltaMs);
-    if (!this.alive || this.health.stunMs > 0) return;
+    if (!this.alive || this.health.stunMs > 0) {
+      this.syncVisual();
+      return;
+    }
     this.think(deltaMs);
+    this.syncVisual();
+  }
+
+  /** Alinha o visual ao corpo: posição, quadro, direção e visibilidade. */
+  private syncVisual(): void {
+    const vx = this.body.velocity.x;
+    if (vx > 4) this.lastFlip = false;
+    else if (vx < -4) this.lastFlip = true;
+    this.visual.setPosition(this.box.x, this.box.y);
+    this.visual.setFlipX(this.lastFlip);
+    if (this.alive) this.visual.setTexture(this.frameTexture());
+    this.visual.setVisible(this.alive && settings.vectorArt);
+    this.box.setVisible(this.alive && !settings.vectorArt);
   }
 
   /** Devolve `killed` se o golpe derrotou o inimigo. */
@@ -79,13 +117,18 @@ export abstract class Enemy {
     });
     this.health = r.health;
     this.box.setFillStyle(COLORS.dash);
-    this.scene.time.delayedCall(90, () => this.box.setFillStyle(this.stats.color));
+    this.visual.setTintFill();
+    this.scene.time.delayedCall(90, () => {
+      this.box.setFillStyle(this.stats.color);
+      this.visual.clearTint();
+    });
     this.body.setVelocityX((this.box.x >= playerX ? 1 : -1) * this.stats.knockbackX);
     if (!this.stats.gravity) this.body.setVelocityY(0);
 
     if (!isDead(this.health)) return 'hit';
     this.alive = false;
     this.box.setVisible(false);
+    this.visual.setVisible(false);
     this.body.enable = false;
     if (this.stats.respawnMs !== null) {
       this.scene.time.delayedCall(this.stats.respawnMs, () => this.reset());
@@ -99,7 +142,8 @@ export abstract class Enemy {
     this.body.enable = true;
     this.body.reset(this.start.x, this.start.y);
     this.box.setFillStyle(this.stats.color);
-    this.box.setVisible(true);
+    this.visual.clearTint();
     this.alive = true;
+    this.syncVisual();
   }
 }

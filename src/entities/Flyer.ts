@@ -8,13 +8,22 @@ import { Enemy } from './Enemy';
 /** Voador provisório: sem gravidade, oscila ao redor do ponto inicial. */
 export class Flyer extends Enemy {
   constructor(scene: Phaser.Scene, base: Point) {
-    super(scene, base, {
-      ...ENEMY_FLYER,
-      width: 16,
-      height: 12,
-      color: COLORS.flyer,
-      gravity: false,
-    });
+    super(
+      scene,
+      base,
+      {
+        ...ENEMY_FLYER,
+        width: 16,
+        height: 12,
+        color: COLORS.flyer,
+        gravity: false,
+      },
+      'flyer-0',
+    );
+  }
+
+  protected override frameTexture(): string {
+    return Math.floor(this.scene.time.now / 200) % 2 === 0 ? 'flyer-0' : 'flyer-1';
   }
 
   protected think(): void {

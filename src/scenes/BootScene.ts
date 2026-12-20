@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+import { setupLogicalCamera } from '../core/Camera';
+import { generateArtTextures } from '../art/textures';
 
-/** Carregamento de assets. Por enquanto só mostra uma barra de progresso. */
+/** Carregamento de assets: gera as texturas vetoriais por código. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super(SCENES.boot);
@@ -16,10 +18,11 @@ export class BootScene extends Phaser.Scene {
     this.load.on('progress', (p: number) => {
       bar.width = w * p;
     });
-    // Futuros assets entram aqui: this.load.spritesheet(...)
   }
 
   create(): void {
+    setupLogicalCamera(this);
+    generateArtTextures(this);
     this.scene.start(SCENES.menu);
   }
 }

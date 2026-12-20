@@ -1,8 +1,15 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../core/Config';
+import { setupLogicalCamera } from '../core/Camera';
 import { settings } from '../core/Settings';
 import { nextVolumeIndex } from '../audio/volume';
-import { createMenuButton, debugLabel, effectsLabel, volumeLabel } from '../ui/MenuButton';
+import {
+  artLabel,
+  createMenuButton,
+  debugLabel,
+  effectsLabel,
+  volumeLabel,
+} from '../ui/MenuButton';
 
 /** Menu de pausa: roda por cima da cena do jogo, que fica pausada por baixo. */
 export class PauseScene extends Phaser.Scene {
@@ -11,6 +18,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
+    setupLogicalCamera(this);
     const cx = GAME_WIDTH / 2;
     this.add.rectangle(cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65);
     this.add
@@ -55,10 +63,22 @@ export class PauseScene extends Phaser.Scene {
       170,
       h,
     );
-    createMenuButton(
+    const art = createMenuButton(
       this,
       cx,
       206,
+      artLabel(),
+      () => {
+        settings.vectorArt = !settings.vectorArt;
+        art.setLabel(artLabel());
+      },
+      170,
+      h,
+    );
+    createMenuButton(
+      this,
+      cx,
+      239,
       'Sair para o menu',
       () => {
         this.scene.stop(SCENES.game);
