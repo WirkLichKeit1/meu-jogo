@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.17.4 - pacote 18.4 (correção do botão Jogar do 18)
+
+- Correção do botão "Jogar" que não iniciava o jogo e travava o menu: o
+  construtor de `Enemy` chamava `syncVisual()`, que chamava `frameTexture()`
+  do Boss e do Perseguidor — e esses métodos leem `state.mode`, mas `state`
+  só existe depois que o `super()` termina. Na construção, `state` era
+  `undefined`, a fase quebrava ao iniciar e o menu ficava congelado. Agora
+  o construtor só ajusta a visibilidade, e a sincronização completa acontece
+  no primeiro `update()`, com `frameTexture()` protegido contra `state`
+  ausente. Lição registrada em `AGENTS.md`: nunca chamar método sobrescrito
+  a partir do construtor da classe base.
+- Correção nas instruções de aplicação dos patches: o unzip é sempre a
+  partir de `~`, nunca de dentro de `~/meu-jogo`, senão os arquivos caem em
+  `~/meu-jogo/meu-jogo/` (pasta aninhada, sem `.git`).
+
+## 0.17.3 - pacote 18.3 (correção do menu cortado do 18)
+
+- Correção do menu cortado no celular: o zoom da câmera do Phaser é centrado
+  no meio da câmera, então só o `setZoom(2)` deixava a câmera mostrando o
+  mundo de (240, 135) a (720, 405) — título e botão "Jogar" fora da tela e
+  os botões de configuração cortados na borda esquerda. Agora
+  `setupLogicalCamera` centraliza a câmera em (240, 135), mostrando o mundo
+  lógico inteiro (0, 0) a (480, 270).
+
 ## 0.17.2 - pacote 18.2 (correção do check do 18.1)
 
 - Correção de 3 erros de tipo do `npm run check` do pacote 18.1: o ajudante

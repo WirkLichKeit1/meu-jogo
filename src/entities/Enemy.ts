@@ -62,7 +62,13 @@ export abstract class Enemy {
       .image(this.start.x, this.start.y, initialTexture)
       .setDisplaySize(stats.width, stats.height)
       .setDepth(10);
-    this.syncVisual();
+    // Não chamar `syncVisual()` aqui: ele chama `frameTexture()`, que é
+    // sobrescrito nas subclasses e lê campos (`state`) que só existem
+    // depois que o `super()` termina — na construção, `state` ainda é
+    // `undefined` e o jogo quebra ao iniciar a fase. A sincronização
+    // completa acontece no primeiro `update()`, com tudo já inicializado.
+    this.visual.setVisible(settings.vectorArt);
+    this.box.setVisible(!settings.vectorArt);
   }
 
   /** Dano ao encostar no jogador; subclasses podem zerar em certos momentos. */

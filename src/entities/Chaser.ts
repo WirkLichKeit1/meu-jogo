@@ -27,7 +27,8 @@ export class Chaser extends Enemy {
   }
 
   protected override frameTexture(): string {
-    if (this.state.mode === 'alert') return 'chaser-alert';
+    // Defesa extra: durante a construção da base, `state` ainda não existe.
+    if (this.state?.mode === 'alert') return 'chaser-alert';
     return Math.floor(this.scene.time.now / 180) % 2 === 0 ? 'chaser-0' : 'chaser-1';
   }
 

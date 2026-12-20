@@ -29,7 +29,8 @@ export class Boss extends Enemy {
   }
 
   protected override frameTexture(): string {
-    return `boss-${this.state.mode}`;
+    // Defesa extra: durante a construção da base, `state` ainda não existe.
+    return this.state ? `boss-${this.state.mode}` : 'boss-idle';
   }
 
   override get contactDamage(): number {
