@@ -8,7 +8,9 @@
   se atravessa com pulo + pulo duplo (um pulo só alcança ~79 px; com pulo duplo, ~137 px).
 - Correção do status do vertical slice e do roadmap: chefe, 3 inimigos, efeitos de combate,
   câmera e checkpoints já estavam feitos e estavam marcados como pendentes/parciais.
-- Total de testes: 131 (125 + 6 do pulo duplo).
+- Total de testes: 130 (124 + 6 do pulo duplo). Correção de contagem: o total real antes do
+  pacote 17 era 124, não 125 — os dois `it.each` de `audio.test.ts` geram 19 testes (16 sons +
+  3 com notas), e não 2, então a contagem por linhas `it(` subestimava o total.
 
 ## 0.15.1 - pacote 15.1
 
